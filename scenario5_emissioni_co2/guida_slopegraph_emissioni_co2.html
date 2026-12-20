@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida Slopegraph — Emissioni CO2 Anno Base vs Anno Corrente</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--accent:#10b981;--accent-bg:#10b98122;--code-bg:#f8fafc;--ok-bg:#d1fae5;--ok-border:#059669;--warn-bg:#fef3c7;--warn-border:#d97706;--body-bg:#fff;--text:#1e293b;--text-muted:#64748b;--border:#e2e8f0;--dark:#064e3b;--dark-light:#10b98118}
+  html{scroll-behavior:smooth}
+  body{font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;line-height:1.75;color:var(--text);background:var(--body-bg);max-width:960px;margin:0 auto;padding:0 32px 80px}
+  .cover{border-bottom:4px solid var(--accent);padding:48px 0 36px;margin-bottom:48px}
+  .cover-label{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;margin-bottom:16px}
+  .cover h1{font-size:2.1rem;font-weight:700;color:var(--dark);line-height:1.25;margin-bottom:12px}
+  .cover h1 span{color:var(--accent)}
+  .cover-meta{font-size:12px;color:var(--text-muted);font-style:italic}
+  .toc{background:var(--dark-light);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:48px}
+  .toc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px}
+  .toc ol{padding-left:20px} .toc li{margin-bottom:4px}
+  .toc a{color:var(--accent);text-decoration:none;font-size:13.5px}
+  h2{font-size:1.3rem;font-weight:700;color:var(--dark);margin:48px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--dark-light)}
+  h3{font-size:1rem;font-weight:700;color:var(--dark);margin:28px 0 12px}
+  p{margin-bottom:14px}
+  .callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:14px 18px;border-radius:0 6px 6px 0;margin:20px 0}
+  .callout-ok{border-left-color:var(--ok-border);background:var(--ok-bg)}
+  .callout-warn{border-left-color:var(--warn-border);background:var(--warn-bg)}
+  .callout strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--accent)}
+  .callout-ok strong{color:var(--ok-border)} .callout-warn strong{color:var(--warn-border)}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px 18px;overflow-x:auto;margin:16px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6}
+  code{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--code-bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:13.5px}
+  th{background:var(--dark);color:#fff;padding:10px 14px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em}
+  td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .step-list{counter-reset:steps}
+  .step-list li{counter-increment:steps;list-style:none;padding:10px 0 10px 48px;position:relative;border-bottom:1px solid var(--border)}
+  .step-list li::before{content:counter(steps);position:absolute;left:0;width:32px;height:32px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<div class="cover">
+  <span class="cover-label">Analisi Trasversale — Scenario 5</span>
+  <h1>Slopegraph: <span>Emissioni CO2</span><br>Anno Base vs Anno Corrente</h1>
+  <p class="cover-meta">Excel · Python (matplotlib) · DAX Power BI · n8n — Guida tecnica completa</p>
+</div>
+<div class="toc">
+  <h3>Indice</h3>
+  <ol><li><a href="#contesto">Contesto ESG</a></li><li><a href="#dati">Struttura dati Excel</a></li><li><a href="#excel">Slopegraph in Excel</a></li><li><a href="#python">Slopegraph in Python</a></li><li><a href="#dax">Misure DAX (Power BI)</a></li><li><a href="#reporting">Reporting ESG</a></li></ol>
+</div>
+
+<h2 id="contesto">1. Contesto ESG</h2>
+<p>Lo scenario monitora le emissioni CO2e (GHG Protocol Scope 1+2) di 8 divisioni aziendali, confrontando l'anno base 2019 con l'anno corrente 2024. Il target aziendale è -20% vs baseline. Lo slopegraph mostra in un colpo d'occhio quali divisioni hanno raggiunto l'obiettivo e quali sono ancora in ritardo — e di quanto.</p>
+<div class="callout"><strong>Contesto regolatorio</strong>Dal 2026, la CSRD (Corporate Sustainability Reporting Directive) obbliga le aziende con &gt;250 dipendenti a rendicontare emissioni Scope 1, 2 e 3 secondo standard ESRS. La visualizzazione comparativa anno base / anno corrente è esattamente il formato richiesto dai framework GRI 305 e TCFD.</div>
+
+<h2 id="dati">2. Struttura dati Excel</h2>
+<table>
+  <tr><th>Foglio</th><th>Contenuto</th><th>Formula chiave</th></tr>
+  <tr><td>⚙ Configurazione</td><td>Anno base (2019), anno corrente (2024), target -20%, target ambizioso -35%</td><td>—</td></tr>
+  <tr><td>📊 Dati Emissioni</td><td>8 divisioni: tCO2e anno base, tCO2e anno corrente, target % per divisione</td><td>—</td></tr>
+  <tr><td>📈 Analisi Target</td><td>Riduzione %, target met (sì/no), gap vs target, risparmio assoluto</td><td><code>=IFERROR((Base-Corr)/Base,0)</code></td></tr>
+  <tr><td>🎯 KPI Sostenibilità</td><td>Totali aggregati, % riduzione globale, n. divisioni a target</td><td>SUM, COUNTIF, INDEX/MATCH</td></tr>
+  <tr><td>📉 Slopegraph (dati)</td><td>Tabella pulita per grafico</td><td>Link da Analisi Target</td></tr>
+</table>
+<div class="callout callout-warn"><strong>Caso negativo intenzionale</strong>Marketing &amp; Comunicazione mostra emissioni 2024 superiori al 2019 (+6.9%). È un dato realistico: questa divisione ha incrementato le attività di eventi fisici post-COVID. Il slopegraph rende questo pattern immediatamente visibile.</div>
+
+<h2 id="excel">3. Slopegraph in Excel</h2>
+<ol class="step-list">
+  <li>Seleziona <strong>A2:C10</strong> in <em>📉 Slopegraph (dati)</em> — divisione + anno base + anno corrente.</li>
+  <li>Inserisci → Linee con marcatori. Inverte l'ordine delle serie se necessario (anno base a sinistra).</li>
+  <li>Formato asse Y: nessun titolo, ma lascia la scala visibile per leggere i valori assoluti in tCO2e.</li>
+  <li>Etichette dati: sinistra = nome divisione + valore 2019, destra = valore 2024 + delta %.</li>
+  <li>Colora verde le divisioni che hanno raggiunto il target, rosso quelle sotto target, rosso acceso quella con emissioni aumentate.</li>
+</ol>
+
+<h2 id="python">4. Slopegraph in Python</h2>
+<pre>import matplotlib.pyplot as plt
+import pandas as pd
+
+df = pd.read_excel(
+    "slopegraph_emissioni_co2.xlsx",
+    sheet_name="📉 Slopegraph (dati)",
+    usecols="A:E", skiprows=1, nrows=8
+)
+df.columns = ["Divisione", "Base_2019", "Corrente_2024", "Riduzione_pct", "Status"]
+TARGET = 0.20  # obiettivo -20%
+df["target_met"] = df["Riduzione_pct"] >= TARGET
+
+def color(row):
+    if row["Corrente_2024"] > row["Base_2019"]: return "#dc2626"  # aumento
+    elif row["target_met"]: return "#059669"                       # target raggiunto
+    else: return "#f97316"                                         # sotto target
+
+fig, ax = plt.subplots(figsize=(7, 9))
+ax.set_xlim(-0.5, 1.5)
+# Linea target di riferimento (orizzontale)
+for _, row in df.iterrows():
+    target_val = row["Base_2019"] * (1 - TARGET)
+    ax.plot(1, target_val, marker="_", color="#94a3b8", markersize=12,
+            markeredgewidth=1.5, zorder=1, alpha=0.4)
+
+for _, row in df.iterrows():
+    c = color(row)
+    ax.plot([0, 1], [row["Base_2019"], row["Corrente_2024"]],
+            color=c, linewidth=1.8, marker="o", markersize=6, zorder=3)
+    ax.text(-0.06, row["Base_2019"],
+            f"{row['Divisione'][:14]}  {row['Base_2019']:,.0f}",
+            ha="right", va="center", fontsize=8, color=c)
+    icon = "✅" if row["target_met"] else "❌"
+    ax.text(1.06, row["Corrente_2024"],
+            f"{row['Corrente_2024']:,.0f}  {row['Riduzione_pct']:.1%} {icon}",
+            ha="left", va="center", fontsize=8, color=c)
+
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["ANNO BASE\n2019", "ANNO CORRENTE\n2024"],
+                   fontsize=11, fontweight="bold")
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:,.0f}"))
+ax.set_ylabel("tCO2e", fontsize=9, color="#64748b")
+for s in ["top","right","left"]: ax.spines[s].set_visible(False)
+ax.axvline(0, color="#cbd5e1", lw=1); ax.axvline(1, color="#cbd5e1", lw=1)
+plt.title("Emissioni CO2e per Divisione\nAnno Base 2019 vs Anno Corrente 2024 | Target -20%",
+          fontsize=12, fontweight="bold", pad=20)
+plt.tight_layout()
+plt.savefig("slopegraph_emissioni_co2.png", dpi=180, bbox_inches="tight")
+</pre>
+
+<h2 id="dax">5. Misure DAX (Power BI)</h2>
+<pre>Emissions_BaseYear =
+CALCULATE(
+    SUM(Sustainability[CO2_Tons]),
+    Sustainability[Year] = 2019
+)
+
+Emissions_CurrentYear =
+CALCULATE(
+    SUM(Sustainability[CO2_Tons]),
+    Sustainability[Year] = 2024
+)
+
+Reduction_Pct =
+DIVIDE(
+    [Emissions_BaseYear] - [Emissions_CurrentYear],
+    [Emissions_BaseYear],
+    0
+)
+
+Target_Met =
+IF([Reduction_Pct] >= 0.20, "✅ Target Raggiunto", "❌ Sotto Target")
+
+// Colore condizionale per visual
+CO2_Color =
+SWITCH(
+    TRUE(),
+    [Emissions_CurrentYear] > [Emissions_BaseYear], "#dc2626",
+    [Reduction_Pct] >= 0.20, "#059669",
+    "#f97316"
+)
+</pre>
+
+<h2 id="reporting">6. Reporting ESG</h2>
+<table>
+  <tr><th>Divisione</th><th>Riduzione 2024 vs 2019</th><th>Target -20%</th><th>Status CSRD</th></tr>
+  <tr><td>IT &amp; Data Center</td><td>-23.5%</td><td>✅</td><td>Compliant</td></tr>
+  <tr><td>Uffici Centrali</td><td>-28.2%</td><td>✅</td><td>Compliant</td></tr>
+  <tr><td>Logistica &amp; Trasporti</td><td>-21.1%</td><td>✅</td><td>Compliant</td></tr>
+  <tr><td>Produzione &amp; Manufacturing</td><td>-24.7%</td><td>✅</td><td>Compliant</td></tr>
+  <tr><td>R&amp;D &amp; Laboratori</td><td>-13.8%</td><td>❌</td><td>Piano azione richiesto</td></tr>
+  <tr><td>Vendite &amp; Retail</td><td>-13.3%</td><td>❌</td><td>Piano azione richiesto</td></tr>
+  <tr><td>HR &amp; Servizi</td><td>-9.5%</td><td>❌</td><td>Piano azione richiesto</td></tr>
+  <tr><td>Marketing &amp; Comunicazione</td><td>+6.9%</td><td>❌</td><td>Remediation plan urgente</td></tr>
+</table>
+<div class="callout callout-ok"><strong>Insight scenario 5</strong>4 divisioni su 8 hanno raggiunto il target -20%. Il totale aziendale si ferma a -18.2%, sotto la soglia. Marketing è l'unico caso con emissioni in aumento: evento fisico internazionale 2024 non previsto nel piano di sostenibilità. Raccomandazione: compensazione via carbon credits certificati per colmare il gap prima della rendicontazione CSRD.</div>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida Slopegraph — Conversione E-commerce Desktop vs Mobile</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--accent:#f97316;--accent-bg:#f9731622;--code-bg:#f8fafc;--ok-bg:#d1fae5;--ok-border:#059669;--warn-bg:#fef3c7;--warn-border:#d97706;--body-bg:#fff;--text:#1e293b;--text-muted:#64748b;--border:#e2e8f0;--dark:#7c2d12;--dark-light:#f9731618}
+  html{scroll-behavior:smooth}
+  body{font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;line-height:1.75;color:var(--text);background:var(--body-bg);max-width:960px;margin:0 auto;padding:0 32px 80px}
+  .cover{border-bottom:4px solid var(--accent);padding:48px 0 36px;margin-bottom:48px}
+  .cover-label{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;margin-bottom:16px}
+  .cover h1{font-size:2.1rem;font-weight:700;color:var(--dark);line-height:1.25;margin-bottom:12px}
+  .cover h1 span{color:var(--accent)}
+  .cover-meta{font-size:12px;color:var(--text-muted);font-style:italic}
+  .toc{background:var(--dark-light);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:48px}
+  .toc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px}
+  .toc ol{padding-left:20px} .toc li{margin-bottom:4px}
+  .toc a{color:var(--accent);text-decoration:none;font-size:13.5px}
+  h2{font-size:1.3rem;font-weight:700;color:var(--dark);margin:48px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--dark-light)}
+  h3{font-size:1rem;font-weight:700;color:var(--dark);margin:28px 0 12px}
+  p{margin-bottom:14px}
+  .callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:14px 18px;border-radius:0 6px 6px 0;margin:20px 0}
+  .callout-ok{border-left-color:var(--ok-border);background:var(--ok-bg)}
+  .callout-warn{border-left-color:var(--warn-border);background:var(--warn-bg)}
+  .callout strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--accent)}
+  .callout-ok strong{color:var(--ok-border)} .callout-warn strong{color:var(--warn-border)}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px 18px;overflow-x:auto;margin:16px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6}
+  code{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--code-bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:13.5px}
+  th{background:var(--dark);color:#fff;padding:10px 14px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em}
+  td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .step-list{counter-reset:steps}
+  .step-list li{counter-increment:steps;list-style:none;padding:10px 0 10px 48px;position:relative;border-bottom:1px solid var(--border)}
+  .step-list li::before{content:counter(steps);position:absolute;left:0;width:32px;height:32px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<div class="cover">
+  <span class="cover-label">Analisi Trasversale — Scenario 4</span>
+  <h1>Slopegraph: <span>Tasso di Conversione</span><br>Desktop vs Mobile</h1>
+  <p class="cover-meta">Excel · Python (matplotlib) · DAX Power BI · n8n — Guida tecnica completa</p>
+</div>
+<div class="toc">
+  <h3>Indice</h3>
+  <ol><li><a href="#contesto">Contesto e obiettivo</a></li><li><a href="#dati">Struttura dati Excel</a></li><li><a href="#excel">Slopegraph in Excel</a></li><li><a href="#python">Slopegraph in Python</a></li><li><a href="#dax">Misure DAX (Power BI)</a></li><li><a href="#priorita">Matrice priorità UX</a></li></ol>
+</div>
+
+<h2 id="contesto">1. Contesto e obiettivo</h2>
+<p>Lo scenario analizza il tasso di conversione (CR = transazioni / sessioni) per 8 categorie e-commerce, confrontando il comportamento degli utenti desktop con quello degli utenti mobile nella settimana W22 2025. Lo slopegraph rivela immediatamente quali categorie hanno un gap critico tra i due dispositivi.</p>
+<div class="callout"><strong>Benchmark di riferimento</strong>CR medio e-commerce italiano 2024: Desktop 3.8% — Mobile 2.1% (fonte: Casaleggio Associati, "E-commerce in Italia 2024"). Un gap &gt;150 bps su una singola categoria giustifica un progetto di ottimizzazione UX dedicato.</div>
+
+<h2 id="dati">2. Struttura dati Excel</h2>
+<table>
+  <tr><th>Foglio</th><th>Contenuto</th><th>Formula chiave</th></tr>
+  <tr><td>⚙ Configurazione</td><td>Settimana, soglie CR, benchmark settore, soglia gap bps</td><td>—</td></tr>
+  <tr><td>📊 Dati Sessioni</td><td>Sessioni e transazioni per categoria × dispositivo</td><td>—</td></tr>
+  <tr><td>📈 Tassi Conversione</td><td>CR_D, CR_M, gap bps, priorità, azione</td><td><code>=IFERROR(Trans/Sessioni,0)</code></td></tr>
+  <tr><td>🎯 KPI Dispositivi</td><td>Medie aggregate, % traffico mobile, top categoria</td><td>SUMPRODUCT, COUNTIF</td></tr>
+  <tr><td>📉 Slopegraph (dati)</td><td>Tabella pulita per grafico</td><td>Puntamento al foglio Tassi</td></tr>
+</table>
+
+<h2 id="excel">3. Slopegraph in Excel</h2>
+<ol class="step-list">
+  <li>Seleziona <strong>A2:C10</strong> nel foglio <em>📉 Slopegraph (dati)</em> — 8 categorie, CR Desktop, CR Mobile.</li>
+  <li>Inserisci → Linee con marcatori.</li>
+  <li>Imposta formato asse Y come percentuale con 2 decimali.</li>
+  <li>Aggiungi etichette dati: sinistra mostra categoria + CR desktop, destra mostra CR mobile + gap in bps tra parentesi.</li>
+  <li>Colora: rosso dove mobile &lt; 1.5% (sotto soglia critica), arancione dove gap &gt; 150 bps, verde dove mobile è vicino o superiore a desktop.</li>
+</ol>
+
+<h2 id="python">4. Slopegraph in Python</h2>
+<pre>import matplotlib.pyplot as plt
+import pandas as pd
+
+df = pd.read_excel(
+    "slopegraph_conversione_ecommerce.xlsx",
+    sheet_name="📉 Slopegraph (dati)",
+    usecols="A:D", skiprows=1, nrows=8
+)
+df.columns = ["Categoria", "CR_Desktop", "CR_Mobile", "Gap_bps"]
+df = df.sort_values("CR_Desktop", ascending=False)
+
+def color(gap):
+    if gap > 150: return "#ef4444"
+    elif gap > 80: return "#f97316"
+    else: return "#059669"
+
+fig, ax = plt.subplots(figsize=(7, 9))
+ax.set_xlim(-0.5, 1.5)
+for _, row in df.iterrows():
+    c = color(row["Gap_bps"])
+    ax.plot([0, 1], [row["CR_Desktop"], row["CR_Mobile"]],
+            color=c, linewidth=1.8, marker="o", markersize=6)
+    ax.text(-0.06, row["CR_Desktop"],
+            f"{row['Categoria'][:12]}  {row['CR_Desktop']:.2%}",
+            ha="right", va="center", fontsize=8.5, color=c)
+    ax.text(1.06, row["CR_Mobile"],
+            f"{row['CR_Mobile']:.2%}  ({int(row['Gap_bps'])} bps)",
+            ha="left", va="center", fontsize=8.5, color=c)
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["DESKTOP", "MOBILE"], fontsize=12, fontweight="bold")
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:.1%}"))
+for s in ax.spines.values(): s.set_visible(False)
+ax.axvline(0, color="#cbd5e1", lw=1); ax.axvline(1, color="#cbd5e1", lw=1)
+ax.axhline(0.021, color="#94a3b8", lw=0.8, linestyle="--", alpha=0.6)  # benchmark mobile
+plt.title("Tasso di Conversione: Desktop vs Mobile\nW22 — Giugno 2025",
+          fontsize=13, fontweight="bold", pad=20)
+plt.tight_layout()
+plt.savefig("slopegraph_conversione_ecommerce.png", dpi=180, bbox_inches="tight")
+</pre>
+
+<h2 id="dax">5. Misure DAX (Power BI)</h2>
+<pre>CR_Desktop =
+CALCULATE(
+    DIVIDE(SUM(WebData[Transactions]), SUM(WebData[Sessions])),
+    WebData[Device] = "Desktop"
+)
+
+CR_Mobile =
+CALCULATE(
+    DIVIDE(SUM(WebData[Transactions]), SUM(WebData[Sessions])),
+    WebData[Device] = "Mobile"
+)
+
+CR_Gap_bps = ([CR_Desktop] - [CR_Mobile]) * 10000
+
+Mobile_Gap_Priority =
+SWITCH(
+    TRUE(),
+    [CR_Gap_bps] > 150, "🔴 Alta — UX audit urgente",
+    [CR_Gap_bps] > 80,  "🟡 Media — A/B test mobile",
+    "🟢 Bassa — Monitoraggio"
+)
+</pre>
+
+<h2 id="priorita">6. Matrice priorità UX</h2>
+<table>
+  <tr><th>Gap (bps)</th><th>CR Mobile</th><th>Priorità</th><th>Azione</th></tr>
+  <tr><td>&gt; 200</td><td>qualsiasi</td><td>🔴 Critica</td><td>Progetto UX mobile dedicato 30 giorni</td></tr>
+  <tr><td>150–200</td><td>&lt; 2%</td><td>🔴 Alta</td><td>Audit pagine prodotto e checkout mobile</td></tr>
+  <tr><td>80–150</td><td>1.5–2.5%</td><td>🟡 Media</td><td>A/B test elementi UX, velocità pagina</td></tr>
+  <tr><td>&lt; 80</td><td>&gt; 2%</td><td>🟢 Bassa</td><td>Monitoraggio settimanale, nessuna azione urgente</td></tr>
+</table>
+<div class="callout callout-ok"><strong>Insight scenario 4</strong>Elettronica ha il gap più critico: 340 bps (4.50% desktop vs 1.60% mobile). Un miglioramento del CR mobile in Elettronica di soli 0.5 punti percentuali genererebbe circa 200 transazioni aggiuntive per settimana a parità di traffico.</div>
+
+</body>
+</html>

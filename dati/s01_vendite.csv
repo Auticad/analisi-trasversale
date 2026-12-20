@@ -1,0 +1,17 @@
+categoria,periodo,unita,prezzo_medio
+Abbigliamento,Pre-Campagna,1240.0,45.5
+Abbigliamento,Post-Campagna,1680.0,46.0
+Elettronica,Pre-Campagna,320.0,189.9
+Elettronica,Post-Campagna,410.0,192.0
+Casa & Giardino,Pre-Campagna,890.0,32.8
+Casa & Giardino,Post-Campagna,1150.0,33.2
+Sport & Fitness,Pre-Campagna,670.0,58.4
+Sport & Fitness,Post-Campagna,920.0,59.1
+Bellezza,Pre-Campagna,1580.0,22.3
+Bellezza,Post-Campagna,2040.0,22.8
+Alimentari,Pre-Campagna,3200.0,8.9
+Alimentari,Post-Campagna,3450.0,9.1
+Giocattoli,Pre-Campagna,430.0,27.6
+Giocattoli,Post-Campagna,380.0,28.0
+Libri & Media,Pre-Campagna,760.0,14.2
+Libri & Media,Post-Campagna,830.0,14.5

@@ -1,0 +1,8 @@
+// Misure DAX dello scenario 9. Stato: NON provate in Power BI.
+// Tabella ipotizzata: Consumi[zona], Consumi[regola] ("Fissa" o "Appresa"), Consumi[kwh].
+
+Kwh_Regola_Fissa = CALCULATE(SUM(Consumi[kwh]), Consumi[regola] = "Fissa")
+
+Kwh_Regola_Appresa = CALCULATE(SUM(Consumi[kwh]), Consumi[regola] = "Appresa")
+
+Risparmio_Pct = DIVIDE([Kwh_Regola_Fissa] - [Kwh_Regola_Appresa], [Kwh_Regola_Fissa], 0)

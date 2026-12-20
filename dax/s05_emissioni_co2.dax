@@ -1,0 +1,33 @@
+// Misure DAX dello scenario 5, estratte dalla guida HTML della cartella scenario5_emissioni_co2.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+Emissions_BaseYear =
+CALCULATE(
+    SUM(Sustainability[CO2_Tons]),
+    Sustainability[Year] = 2019
+)
+
+Emissions_CurrentYear =
+CALCULATE(
+    SUM(Sustainability[CO2_Tons]),
+    Sustainability[Year] = 2024
+)
+
+Reduction_Pct =
+DIVIDE(
+    [Emissions_BaseYear] - [Emissions_CurrentYear],
+    [Emissions_BaseYear],
+    0
+)
+
+Target_Met =
+IF([Reduction_Pct] >= 0.20, "✅ Target Raggiunto", "❌ Sotto Target")
+
+// Colore condizionale per visual
+CO2_Color =
+SWITCH(
+    TRUE(),
+    [Emissions_CurrentYear] > [Emissions_BaseYear], "#dc2626",
+    [Reduction_Pct] >= 0.20, "#059669",
+    "#f97316"
+)

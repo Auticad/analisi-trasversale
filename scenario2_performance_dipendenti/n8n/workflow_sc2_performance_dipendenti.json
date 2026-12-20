@@ -1,0 +1,182 @@
+{
+  "id": "AT02Performance0",
+  "name": "Slopegraph Scenario 2 — Performance Dipendenti Q1 vs Q4",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 15 12 *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "s2-1",
+      "name": "Trigger fine anno"
+    },
+    {
+      "parameters": {
+        "url": "YOUR_HR_SYSTEM_API/performance/annual",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -740,
+        0
+      ],
+      "id": "s2-2",
+      "name": "Fetch dati HR via API"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "workbookId": "YOUR_WORKBOOK_ID",
+        "worksheetId": "Dati HR"
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "s2-3",
+      "name": "Scrivi dati su Excel"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item=>{const q1=parseFloat(item.json.q1_score)||0,q4=parseFloat(item.json.q4_score)||0,delta=q4-q1;let cl='Stabile';if(delta>10)cl='Miglioramento Significativo';else if(delta>5)cl='Miglioramento';else if(delta<-5)cl='Peggioramento';return{json:{...item.json,q1,q4,delta,classificazione:cl,azione:delta>10?'Promozione':delta<-5?'PIP 90gg':'Standard'}};});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "s2-4",
+      "name": "Calcola delta e classifica"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ Math.abs($json.delta) }}",
+              "rightValue": 10,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        40,
+        0
+      ],
+      "id": "s2-5",
+      "name": "Filtra casi significativi"
+    },
+    {
+      "parameters": {
+        "sendTo": "hr@YOUR_COMPANY.com",
+        "subject": "Report Performance Q1-Q4 2025",
+        "message": "Report annuale performance dipendenti disponibile."
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        300,
+        0
+      ],
+      "id": "s2-6",
+      "name": "Gmail HR Manager"
+    }
+  ],
+  "connections": {
+    "Trigger fine anno": {
+      "main": [
+        [
+          {
+            "node": "Fetch dati HR via API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch dati HR via API": {
+      "main": [
+        [
+          {
+            "node": "Scrivi dati su Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrivi dati su Excel": {
+      "main": [
+        [
+          {
+            "node": "Calcola delta e classifica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcola delta e classifica": {
+      "main": [
+        [
+          {
+            "node": "Filtra casi significativi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtra casi significativi": {
+      "main": [
+        [
+          {
+            "node": "Gmail HR Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "analisi-trasversale"
+    },
+    {
+      "name": "slopegraph"
+    }
+  ]
+}

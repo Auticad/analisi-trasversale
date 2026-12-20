@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida — IoT Predictive Maintenance & Digital Twin</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --accent: #0891b2; --accent-dim: #0e7490; --accent-bg: #cffafe;
+    --code-bg: #f0fdff; --ok-bg: #d1fae5; --ok-border: #059669;
+    --warn-bg: #fef3c7; --warn-border: #d97706;
+    --body-bg: #ffffff; --text: #1e293b; --text-muted: #64748b;
+    --border: #e2e8f0; --dark: #134e4a; --dark-light: #cffafe;
+    --kw: #0e7490; --str: #059669; --num: #c2410c; --var: #7c3aed; --cmt: #64748b;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'IBM Plex Sans', sans-serif; font-size: 14.5px; line-height: 1.75; color: var(--text); background: var(--body-bg); max-width: 960px; margin: 0 auto; padding: 0 32px 80px; }
+  .cover { border-bottom: 4px solid var(--accent); padding: 48px 0 36px; margin-bottom: 48px; }
+  .cover-label { display: inline-block; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 3px 10px; margin-bottom: 16px; }
+  .cover h1 { font-size: 2.1rem; font-weight: 700; color: var(--dark); line-height: 1.25; margin-bottom: 12px; }
+  .cover h1 span { color: var(--accent); }
+  .cover-meta { font-size: 12px; color: var(--text-muted); font-style: italic; }
+  .toc { background: var(--dark-light); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 48px; }
+  .toc h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 10px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: 13.5px; }
+  .toc a:hover { text-decoration: underline; }
+  h2 { font-size: 1.3rem; font-weight: 700; color: var(--dark); margin: 48px 0 16px; padding-bottom: 10px; border-bottom: 2px solid var(--dark-light); }
+  h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin: 28px 0 12px; }
+  p { margin-bottom: 14px; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 14px 18px; border-radius: 0 6px 6px 0; margin: 20px 0; }
+  .callout-warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+  .callout-ok { border-left-color: var(--ok-border); background: var(--ok-bg); }
+  .callout strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; color: var(--accent-dim); }
+  .callout-warn strong { color: var(--warn-border); }
+  .callout-ok strong { color: var(--ok-border); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px 18px; overflow-x: auto; margin: 16px 0; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.6; }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--border); }
+  .kw { color: var(--kw); font-weight: 600; }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .cmt { color: var(--cmt); font-style: italic; }
+  .var { color: var(--var); }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 13.5px; }
+  th { background: var(--dark); color: #fff; padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-ok { background: #d1fae5; color: #065f46; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
+  .badge-crit { background: #fee2e2; color: #991b1b; }
+  .step-list { counter-reset: steps; }
+  .step-list li { counter-increment: steps; list-style: none; padding: 10px 0 10px 48px; position: relative; border-bottom: 1px solid var(--border); }
+  .step-list li::before { content: counter(steps); position: absolute; left: 0; width: 32px; height: 32px; background: var(--accent); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+  .flow-box { background: var(--dark-light); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 20px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 2; }
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin: 2px; }
+  .chip-excel { background: #d1fae5; color: #065f46; }
+  .chip-python { background: #dbeafe; color: #1d4ed8; }
+  .chip-dax { background: #ede9fe; color: #5b21b6; }
+  .chip-n8n { background: #fef3c7; color: #92400e; }
+  .chip-iot { background: #cffafe; color: #0e7490; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="cover-label">Analisi Trasversale — Scenario 7 · IoT</span>
+  <h1>Predictive Maintenance<br>&amp; <span>Digital Twin Sync</span></h1>
+  <p class="cover-meta">Excel 365 · Python (scikit-learn / scipy / joblib) · DAX Power BI · n8n su Docker · IoT Telemetria — Guida tecnica completa</p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#contesto">Contesto e obiettivo</a></li>
+    <li><a href="#dati">Struttura dati Excel</a></li>
+    <li><a href="#excel">Slopegraph in Excel (RUL Prima vs Dopo manutenzione)</a></li>
+    <li><a href="#python">Script Python — Feature Engineering e previsione guasti</a></li>
+    <li><a href="#dax">Misure DAX in Power BI</a></li>
+    <li><a href="#n8n">Workflow n8n</a></li>
+    <li><a href="#digital-twin">Note sul Digital Twin</a></li>
+    <li><a href="#vantaggi">Vantaggi e limiti</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════ CONTESTO ═══════════════════════════════ -->
+<h2 id="contesto">1. Contesto e obiettivo</h2>
+
+<p>Nei contesti industriali il guasto imprevisto di un macchinario costa in media 3-4 volte di più di un intervento pianificato: downtime non programmato, manodopera urgente, ripercussioni sulla produzione. La manutenzione predittiva risolve questo problema misurando in continuo i parametri di salute del macchinario (temperatura, vibrazioni, pressione) e prevedendo il <strong>Remaining Useful Life (RUL)</strong> — il tempo residuo prima del guasto.</p>
+
+<p>Il <strong>Digital Twin</strong> è la controparte virtuale del macchinario: un modello digitale che si aggiorna in tempo reale con i dati dei sensori. Consente di simulare scenari di guasto senza rischi per l'impianto reale.</p>
+
+<p>Il grafico principale è uno <strong>slopegraph</strong> che confronta il RUL stimato di ogni macchinario <em>prima</em> dell'intervento di manutenzione con quello <em>dopo</em>, mostrando l'efficacia delle operazioni preventive.</p>
+
+<div class="callout">
+  <strong>Perché uno slopegraph qui</strong>
+  Il RUL è una metrica che cambia nel tempo. Lo slopegraph cattura esattamente quel cambiamento per ogni macchinario in un colpo d'occhio, rendendo immediatamente visibile quali macchine hanno beneficiato dell'intervento e quali restano a rischio.
+</div>
+
+<p><span class="chip chip-iot">IoT</span> <span class="chip chip-excel">Excel</span> <span class="chip chip-python">Python</span> <span class="chip chip-dax">DAX</span> <span class="chip chip-n8n">n8n</span></p>
+
+<!-- ═══════════════════════════════ DATI ═══════════════════════════════ -->
+<h2 id="dati">2. Struttura dati Excel</h2>
+
+<p>Il file <code>slopegraph_predictive_maintenance.xlsx</code> gestisce sia le soglie di allarme (configurate dagli ingegneri) sia i dati di telemetria e le previsioni del modello.</p>
+
+<h3>Foglio ⚙ Regole Manutenzione</h3>
+<table>
+  <tr><th>Colonna</th><th>Valore default</th><th>Descrizione</th></tr>
+  <tr><td>MachineType</td><td>CNC_Lathe, Press, Conveyor…</td><td>Tipo di macchinario</td></tr>
+  <tr><td>Failure_Prob_Warning (%)</td><td>50</td><td>Soglia gialla — genera alert di attenzione</td></tr>
+  <tr><td>Failure_Prob_Critical (%)</td><td>80</td><td>Soglia rossa — genera ordine di lavoro urgente</td></tr>
+  <tr><td>RUL_Warning (giorni)</td><td>30</td><td>RUL sotto cui intervenire con manutenzione programmata</td></tr>
+  <tr><td>RUL_Critical (giorni)</td><td>7</td><td>RUL critico — intervento immediato</td></tr>
+  <tr><td>WorkOrder_Type</td><td>Preventive / Corrective</td><td>Tipo di ordine di lavoro generato</td></tr>
+</table>
+
+<h3>Foglio 📊 Telemetria</h3>
+<table>
+  <tr><th>Colonna</th><th>Tipo</th><th>Descrizione</th></tr>
+  <tr><td>MachineID</td><td>Testo</td><td>Identificativo univoco del macchinario</td></tr>
+  <tr><td>Timestamp</td><td>DateTime</td><td>Data/ora rilevazione</td></tr>
+  <tr><td>Temperatura (°C)</td><td>Numero</td><td>Temperatura rilevata dal sensore termico</td></tr>
+  <tr><td>Vibrazioni (mm/s)</td><td>Numero</td><td>Velocità di vibrazione RMS</td></tr>
+  <tr><td>Pressione (bar)</td><td>Numero</td><td>Pressione idraulica/pneumatica</td></tr>
+  <tr><td>Rumorosità (dB)</td><td>Numero</td><td>Livello sonoro rilevato</td></tr>
+  <tr><td>Ore_Funzionamento</td><td>Numero</td><td>Ore totali di esercizio dall'ultima manutenzione</td></tr>
+</table>
+
+<h3>Foglio 📈 Previsioni Guasto</h3>
+<p>Calcolate dallo script Python e scritte su questo foglio da n8n: Failure_Probability (%), RUL_Days, Machine_Status (Operativo / Attenzione / Critico).</p>
+
+<h3>Foglio 🎯 KPI Macchinari</h3>
+<p>OEE (Overall Equipment Effectiveness), numero di ordini di lavoro generati nel mese, downtime non programmato, ore di manutenzione preventiva vs correttiva.</p>
+
+<h3>Foglio 📉 Slopegraph (dati)</h3>
+<table>
+  <tr><th>Macchinario</th><th>RUL_Prima (giorni)</th><th>RUL_Dopo (giorni)</th><th>Stato</th></tr>
+  <tr><td>CNC-01</td><td>12</td><td>45</td><td>Migliorato</td></tr>
+  <tr><td>CNC-02</td><td>38</td><td>52</td><td>Migliorato</td></tr>
+  <tr><td>Press-01</td><td>5</td><td>30</td><td>Critico → OK</td></tr>
+  <tr><td>Press-02</td><td>42</td><td>48</td><td>Stabile</td></tr>
+  <tr><td>Conv-01</td><td>18</td><td>35</td><td>Migliorato</td></tr>
+  <tr><td>Conv-02</td><td>55</td><td>58</td><td>Stabile</td></tr>
+  <tr><td>Pump-01</td><td>8</td><td>40</td><td>Critico → OK</td></tr>
+  <tr><td>Pump-02</td><td>31</td><td>44</td><td>Migliorato</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ EXCEL ═══════════════════════════════ -->
+<h2 id="excel">3. Slopegraph in Excel (RUL Prima vs Dopo)</h2>
+
+<h3>Costruire il grafico</h3>
+<ol class="step-list">
+  <li>Seleziona dal foglio <strong>📉 Slopegraph (dati)</strong>: colonne Macchinario, RUL_Prima, RUL_Dopo</li>
+  <li>Inserisci → Grafico → Linee → <strong>Grafico a linee con indicatori</strong></li>
+  <li>Asse X = nomi macchinari. Serie 1 = RUL_Prima (grigia), Serie 2 = RUL_Dopo (ciano)</li>
+  <li>Aggiungi una linea orizzontale tratteggiata a 30 giorni (soglia Warning) e a 7 giorni (soglia Critical)</li>
+  <li>Colora i punti per stato: verde (Stabile), arancione (Migliorato), rosso (ancora critico)</li>
+  <li>Etichette dati alle estremità: valore in giorni</li>
+</ol>
+
+<div class="callout callout-warn">
+  <strong>Linee di soglia in Excel</strong>
+  Per aggiungere le linee di soglia orizzontali, crea una serie aggiuntiva con il valore costante (es. 30 per tutta la riga). Formattala come linea tratteggiata rossa. Stesso approccio per la soglia a 7 giorni.
+</div>
+
+<!-- ═══════════════════════════════ PYTHON ═══════════════════════════════ -->
+<h2 id="python">4. Script Python — Feature Engineering e previsione guasti</h2>
+
+<pre><span class="cmt"># slopegraph_s7.py — Predictive Maintenance Slopegraph + ML</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> matplotlib.patches <span class="kw">as</span> mpatches
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> IsolationForest
+<span class="kw">import</span> joblib
+<span class="kw">import</span> os
+
+<span class="cmt"># ── Dati RUL prima e dopo manutenzione ────────────────────────────────────</span>
+data = {
+    <span class="str">'Macchina'</span>: [<span class="str">'CNC-01'</span>, <span class="str">'CNC-02'</span>, <span class="str">'Press-01'</span>, <span class="str">'Press-02'</span>,
+                  <span class="str">'Conv-01'</span>, <span class="str">'Conv-02'</span>, <span class="str">'Pump-01'</span>, <span class="str">'Pump-02'</span>],
+    <span class="str">'RUL_Prima'</span>: [<span class="num">12</span>, <span class="num">38</span>, <span class="num">5</span>,  <span class="num">42</span>, <span class="num">18</span>, <span class="num">55</span>,  <span class="num">8</span>, <span class="num">31</span>],
+    <span class="str">'RUL_Dopo'</span>:  [<span class="num">45</span>, <span class="num">52</span>, <span class="num">30</span>, <span class="num">48</span>, <span class="num">35</span>, <span class="num">58</span>, <span class="num">40</span>, <span class="num">44</span>],
+    <span class="str">'Stato'</span>: [<span class="str">'Migliorato'</span>, <span class="str">'Migliorato'</span>, <span class="str">'Critico→OK'</span>, <span class="str">'Stabile'</span>,
+               <span class="str">'Migliorato'</span>, <span class="str">'Stabile'</span>, <span class="str">'Critico→OK'</span>, <span class="str">'Migliorato'</span>],
+}
+df = pd.DataFrame(data)
+
+<span class="cmt"># ── Colori per stato ──────────────────────────────────────────────────────</span>
+COLOR_MAP = {
+    <span class="str">'Critico→OK'</span>: <span class="str">'#059669'</span>,
+    <span class="str">'Migliorato'</span>: <span class="str">'#0891b2'</span>,
+    <span class="str">'Stabile'</span>:    <span class="str">'#94a3b8'</span>,
+}
+df[<span class="str">'color'</span>] = df[<span class="str">'Stato'</span>].map(COLOR_MAP)
+
+<span class="cmt"># ── Slopegraph ────────────────────────────────────────────────────────────</span>
+fig, ax = plt.subplots(figsize=(<span class="num">10</span>, <span class="num">7</span>))
+ax.set_xlim(-<span class="num">0.4</span>, <span class="num">1.4</span>)
+ax.set_ylim(<span class="num">0</span>, <span class="num">72</span>)
+ax.axis(<span class="str">'off'</span>)
+
+<span class="cmt"># Linee di soglia</span>
+<span class="kw">for</span> thresh, label, color <span class="kw">in</span> [(<span class="num">30</span>, <span class="str">'Warning (30g)'</span>, <span class="str">'#f59e0b'</span>),
+                               (<span class="num">7</span>,  <span class="str">'Critico (7g)'</span>,  <span class="str">'#dc2626'</span>)]:
+    ax.axhline(thresh, xmin=<span class="num">0.05</span>, xmax=<span class="num">0.95</span>, linestyle=<span class="str">'--'</span>,
+               color=color, linewidth=<span class="num">1.2</span>, alpha=<span class="num">0.7</span>)
+    ax.text(<span class="num">1.35</span>, thresh, label, va=<span class="str">'center'</span>, fontsize=<span class="num">8</span>, color=color)
+
+<span class="kw">for</span> _, row <span class="kw">in</span> df.iterrows():
+    ax.plot([<span class="num">0</span>, <span class="num">1</span>], [row[<span class="str">'RUL_Prima'</span>], row[<span class="str">'RUL_Dopo'</span>]],
+            color=row[<span class="str">'color'</span>], linewidth=<span class="num">2.0</span>, alpha=<span class="num">0.85</span>)
+    ax.scatter([<span class="num">0</span>, <span class="num">1</span>], [row[<span class="str">'RUL_Prima'</span>], row[<span class="str">'RUL_Dopo'</span>]],
+               color=row[<span class="str">'color'</span>], s=<span class="num">55</span>, zorder=<span class="num">5</span>)
+    ax.text(-<span class="num">0.05</span>, row[<span class="str">'RUL_Prima'</span>],
+            <span class="str">f"</span>{row[<span class="str">'Macchina'</span>]}<span class="str">  </span>{row[<span class="str">'RUL_Prima'</span>]}<span class="str">g"</span>,
+            ha=<span class="str">'right'</span>, va=<span class="str">'center'</span>, fontsize=<span class="num">9</span>, color=<span class="str">'#1e293b'</span>)
+    delta = row[<span class="str">'RUL_Dopo'</span>] - row[<span class="str">'RUL_Prima'</span>]
+    ax.text(<span class="num">1.05</span>, row[<span class="str">'RUL_Dopo'</span>],
+            <span class="str">f"</span>{row[<span class="str">'RUL_Dopo'</span>]}<span class="str">g (+</span>{delta}<span class="str">)  </span>{row[<span class="str">'Macchina'</span>]}<span class="str">"</span>,
+            ha=<span class="str">'left'</span>, va=<span class="str">'center'</span>, fontsize=<span class="num">9</span>, color=row[<span class="str">'color'</span>])
+
+ax.text(<span class="num">0</span>, <span class="num">70</span>, <span class="str">'RUL PRIMA\nManutenzione'</span>, ha=<span class="str">'center'</span>, fontsize=<span class="num">10</span>,
+        fontweight=<span class="str">'bold'</span>, color=<span class="str">'#134e4a'</span>)
+ax.text(<span class="num">1</span>, <span class="num">70</span>, <span class="str">'RUL DOPO\nManutenzione'</span>, ha=<span class="str">'center'</span>, fontsize=<span class="num">10</span>,
+        fontweight=<span class="str">'bold'</span>, color=<span class="str">'#134e4a'</span>)
+ax.axvline(<span class="num">0</span>, color=<span class="str">'#cbd5e1'</span>, linewidth=<span class="num">0.8</span>)
+ax.axvline(<span class="num">1</span>, color=<span class="str">'#cbd5e1'</span>, linewidth=<span class="num">0.8</span>)
+
+patches = [mpatches.Patch(color=v, label=k) <span class="kw">for</span> k, v <span class="kw">in</span> COLOR_MAP.items()]
+ax.legend(handles=patches, loc=<span class="str">'upper center'</span>, ncol=<span class="num">3</span>, frameon=<span class="kw">False</span>, fontsize=<span class="num">9</span>)
+
+plt.title(<span class="str">'Manutenzione Predittiva — RUL Macchinari Prima vs Dopo Intervento'</span>,
+          fontsize=<span class="num">13</span>, fontweight=<span class="str">'bold'</span>, pad=<span class="num">20</span>, color=<span class="str">'#134e4a'</span>)
+plt.tight_layout()
+plt.savefig(<span class="str">'slopegraph_s7.png'</span>, dpi=<span class="num">150</span>, bbox_inches=<span class="str">'tight'</span>)
+plt.savefig(<span class="str">'slopegraph_s7.svg'</span>, bbox_inches=<span class="str">'tight'</span>)
+plt.show()
+<span class="kw">print</span>(<span class="str">"Grafici salvati: slopegraph_s7.png, slopegraph_s7.svg"</span>)
+
+<span class="cmt"># ── Previsione guasti con Isolation Forest ────────────────────────────────</span>
+<span class="kw">def</span> predict_failure(telemetry_data: pd.DataFrame,
+                    model_path: str = <span class="str">"models/failure_predictor.pkl"</span>) -&gt; dict:
+    <span class="str">"""Stima probabilità di guasto e RUL da dati di telemetria."""</span>
+    <span class="cmt"># Feature engineering</span>
+    telemetry_data[<span class="str">'temp_avg_3h'</span>] = (
+        telemetry_data[<span class="str">'temperatura'</span>].rolling(window=<span class="num">3</span>, min_periods=<span class="num">1</span>).mean()
+    )
+    telemetry_data[<span class="str">'vibr_std_1h'</span>] = (
+        telemetry_data[<span class="str">'vibrazioni'</span>].rolling(window=<span class="num">4</span>, min_periods=<span class="num">1</span>).std().fillna(<span class="num">0</span>)
+    )
+    features = [<span class="str">'temp_avg_3h'</span>, <span class="str">'vibr_std_1h'</span>]
+
+    <span class="kw">if</span> os.path.exists(model_path):
+        model = joblib.load(model_path)
+    <span class="kw">else</span>:
+        <span class="cmt"># Addestra un modello di esempio se non esiste</span>
+        np.random.seed(<span class="num">42</span>)
+        X_train = pd.DataFrame({
+            <span class="str">'temp_avg_3h'</span>: np.random.normal(<span class="num">65</span>, <span class="num">10</span>, <span class="num">500</span>),
+            <span class="str">'vibr_std_1h'</span>: np.random.normal(<span class="num">0.8</span>, <span class="num">0.3</span>, <span class="num">500</span>),
+        })
+        model = IsolationForest(contamination=<span class="num">0.1</span>, random_state=<span class="num">42</span>)
+        model.fit(X_train)
+        os.makedirs(os.path.dirname(model_path), exist_ok=<span class="kw">True</span>)
+        joblib.dump(model, model_path)
+
+    latest = telemetry_data[features].iloc[-<span class="num">1</span>:]
+    anomaly_score = model.decision_function(latest)[<span class="num">0</span>]
+
+    <span class="cmt"># Converti anomaly score in probabilità di guasto [0,1]</span>
+    failure_prob = max(<span class="num">0.0</span>, min(<span class="num">1.0</span>, <span class="num">0.5</span> - anomaly_score * <span class="num">3</span>))
+    rul_days = max(<span class="num">1</span>, int(<span class="num">60</span> * (<span class="num">1</span> - failure_prob)))
+
+    <span class="kw">return</span> {
+        <span class="str">'predicted_failure_probability'</span>: round(failure_prob, <span class="num">3</span>),
+        <span class="str">'predicted_rul_days'</span>: rul_days,
+        <span class="str">'machine_status'</span>: (
+            <span class="str">'Critico'</span> <span class="kw">if</span> failure_prob &gt; <span class="num">0.80</span> <span class="kw">else</span>
+            <span class="str">'Attenzione'</span> <span class="kw">if</span> failure_prob &gt; <span class="num">0.50</span> <span class="kw">else</span>
+            <span class="str">'Operativo'</span>
+        )
+    }
+
+<span class="cmt"># Esempio di utilizzo con dati simulati</span>
+np.random.seed(<span class="num">7</span>)
+sample_telemetry = pd.DataFrame({
+    <span class="str">'timestamp'</span>:   pd.date_range(<span class="str">'2026-06-06'</span>, periods=<span class="num">12</span>, freq=<span class="str">'15min'</span>),
+    <span class="str">'temperatura'</span>: np.random.normal(<span class="num">72</span>, <span class="num">8</span>, <span class="num">12</span>),
+    <span class="str">'vibrazioni'</span>:  np.random.normal(<span class="num">1.2</span>, <span class="num">0.4</span>, <span class="num">12</span>),
+    <span class="str">'pressione'</span>:   np.random.normal(<span class="num">6.5</span>, <span class="num">0.5</span>, <span class="num">12</span>),
+})
+result = predict_failure(sample_telemetry)
+<span class="kw">print</span>(<span class="str">f"Failure probability: </span>{result[<span class="str">'predicted_failure_probability'</span>]:<span class="num">.1%</span>}<span class="str">"</span>)
+<span class="kw">print</span>(<span class="str">f"RUL stimato: </span>{result[<span class="str">'predicted_rul_days'</span>]}<span class="str"> giorni"</span>)
+<span class="kw">print</span>(<span class="str">f"Stato: </span>{result[<span class="str">'machine_status'</span>]}<span class="str">"</span>)
+</pre>
+
+<!-- ═══════════════════════════════ DAX ═══════════════════════════════ -->
+<h2 id="dax">5. Misure DAX in Power BI</h2>
+
+<p>Il modello dati include tabelle: <code>Telemetry</code>, <code>Machines</code>, <code>MaintenanceRules</code>, <code>WorkOrders</code>.</p>
+
+<h3>Probabilità di guasto attuale</h3>
+<pre><span class="cmt">// Failure_Probability</span>
+Failure_Probability =
+<span class="kw">LASTNONBLANK</span>(Telemetry[PredictedFailureProbability], Telemetry[Timestamp])</pre>
+
+<h3>RUL in giorni</h3>
+<pre><span class="cmt">// Remaining_Useful_Life_Days</span>
+Remaining_Useful_Life_Days =
+<span class="kw">LASTNONBLANK</span>(Telemetry[PredictedRUL_Days], Telemetry[Timestamp])</pre>
+
+<h3>Stato del macchinario</h3>
+<pre><span class="cmt">// Machine_Status</span>
+Machine_Status =
+<span class="kw">VAR</span> CurrentProb = [Failure_Probability]
+<span class="kw">VAR</span> CritThresh = <span class="kw">SELECTEDVALUE</span>(MaintenanceRules[CriticalFailureProbability])
+<span class="kw">VAR</span> WarnThresh = <span class="kw">SELECTEDVALUE</span>(MaintenanceRules[WarningFailureProbability])
+<span class="kw">RETURN</span>
+    <span class="kw">SWITCH</span>(
+        <span class="kw">TRUE</span>(),
+        CurrentProb &gt;= CritThresh, <span class="str">"🔴 Critico"</span>,
+        CurrentProb &gt;= WarnThresh, <span class="str">"🟡 Attenzione"</span>,
+        <span class="str">"🟢 Operativo"</span>
+    )</pre>
+
+<h3>OEE (Overall Equipment Effectiveness)</h3>
+<pre><span class="cmt">// OEE — richiede colonne Availability, Performance, Quality</span>
+OEE =
+<span class="kw">VAR</span> Avail = <span class="kw">DIVIDE</span>(<span class="kw">SUM</span>(MachineLog[PlannedUptime]) - <span class="kw">SUM</span>(MachineLog[Downtime]),
+                    <span class="kw">SUM</span>(MachineLog[PlannedUptime]), <span class="num">0</span>)
+<span class="kw">VAR</span> Perf  = <span class="kw">DIVIDE</span>(<span class="kw">SUM</span>(MachineLog[ActualOutput]), <span class="kw">SUM</span>(MachineLog[TheoreticalOutput]), <span class="num">0</span>)
+<span class="kw">VAR</span> Qual  = <span class="kw">DIVIDE</span>(<span class="kw">SUM</span>(MachineLog[GoodOutput]), <span class="kw">SUM</span>(MachineLog[ActualOutput]), <span class="num">0</span>)
+<span class="kw">RETURN</span> Avail * Perf * Qual</pre>
+
+<h3>Ordini di lavoro predittivi generati</h3>
+<pre><span class="cmt">// Predictive_WorkOrders_Count</span>
+Predictive_WorkOrders_Count =
+<span class="kw">COUNTROWS</span>(<span class="kw">FILTER</span>(WorkOrders, WorkOrders[Type] = <span class="str">"Predictive"</span>))</pre>
+
+<!-- ═══════════════════════════════ N8N ═══════════════════════════════ -->
+<h2 id="n8n">6. Workflow n8n</h2>
+
+<p>Il workflow è event-driven: si attiva a ogni ricezione di dati telemetrici via Webhook (payload JSON dai sensori IoT). La guida dettagliata è in <a href="n8n/guida_n8n_predictive_maintenance.html">n8n/guida_n8n_predictive_maintenance.html</a>.</p>
+
+<div class="flow-box">
+Webhook → ricezione telemetria IoT (JSON)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+Code (Python) → Feature Engineering (rolling avg, std)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+Execute Command → script ML (Isolation Forest → failure prob + RUL)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+Microsoft Excel 365 → leggi soglie da regole manutenzione<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+IF → failure_prob > soglia OR rul < threshold?<br>
+&nbsp;YES │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ NO<br>
+HTTP Request → CMMS (ordine lavoro)&nbsp;&nbsp;&nbsp;&nbsp;(solo Power BI)<br>
+Gmail → alert team manutenzione<br>
+HTTP Request → Push Power BI<br>
+</div>
+
+<!-- ═══════════════════════════════ DIGITAL TWIN ═══════════════════════════════ -->
+<h2 id="digital-twin">7. Note sul Digital Twin</h2>
+
+<p>Il concetto di Digital Twin in questo scenario è implementato a livello dati: ogni macchinario ha un record persistente nel dataset Power BI che si aggiorna in tempo reale con i dati dei sensori e le previsioni del modello.</p>
+
+<p>Un'implementazione più avanzata potrebbe usare:</p>
+
+<ul style="padding-left:20px; margin-bottom:16px;">
+  <li><strong>Azure Digital Twins</strong> — servizio gestito per gemelli digitali industriali</li>
+  <li><strong>Eclipse Ditto</strong> — framework open source per digital twins IoT</li>
+  <li><strong>Grafana + InfluxDB</strong> — per visualizzazioni di telemetria in tempo reale con dashboard personalizzabili</li>
+</ul>
+
+<p>In n8n, il Digital Twin viene aggiornato inviando i dati elaborati (telemetria + previsioni + stato) al Push Dataset Power BI a ogni ricezione di payload dal webhook.</p>
+
+<!-- ═══════════════════════════════ VANTAGGI ═══════════════════════════════ -->
+<h2 id="vantaggi">8. Vantaggi e limiti</h2>
+
+<table>
+  <tr><th></th><th>Aspetto</th><th>Note</th></tr>
+  <tr><td class="badge badge-ok">Pro</td><td>Riduzione downtime non programmato</td><td>Interventi preventivi cost 3-4x meno di quelli correttivi (benchmark industria)</td></tr>
+  <tr><td class="badge badge-ok">Pro</td><td>Soglie aggiornabili senza codice</td><td>Gli ingegneri modificano le regole in Excel senza deployment</td></tr>
+  <tr><td class="badge badge-ok">Pro</td><td>Event-driven, non polling</td><td>Il webhook risponde in millisecondi al dato anomalo</td></tr>
+  <tr><td class="badge badge-warn">Attenzione</td><td>Isolation Forest = anomaly detection, non failure prediction pura</td><td>Per produzione: servono dati storici di guasto etichettati e un modello supervisionato</td></tr>
+  <tr><td class="badge badge-warn">Attenzione</td><td>Rolling window richiede buffer dati</td><td>Con dati a 15min, la media a 3h richiede 12 osservazioni — gestisci lo stato tra webhook calls</td></tr>
+  <tr><td class="badge badge-crit">Limite</td><td>Latenza CMMS API variabile</td><td>Se il CMMS è lento, il workflow n8n può andare in timeout — usa code asincrone</td></tr>
+</table>
+
+<p style="margin-top:48px; font-size:12px; color:var(--text-muted);">Scenario 7 · Analisi Trasversale Avanzata — Finanza &amp; IoT · Aggiornato 2026-06-06</p>
+
+</body>
+</html>

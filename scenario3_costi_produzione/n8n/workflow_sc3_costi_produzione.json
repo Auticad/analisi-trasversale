@@ -1,0 +1,140 @@
+{
+  "id": "AT03CostiProduz0",
+  "name": "Slopegraph Scenario 3 — Costi Produzione Stabilimento A vs B",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "options": {
+          "allowUnauthorizedCerts": false
+        }
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "s3-1",
+      "name": "Email IMAP con report CSV"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";"
+        }
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -740,
+        0
+      ],
+      "id": "s3-2",
+      "name": "Estrai allegati CSV"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data=$input.all().map(i=>i.json);const grouped={};for(const r of data){const k=r.Linea_Prodotto;if(!grouped[k])grouped[k]={};grouped[k][r.Stabilimento]=parseFloat(r.Costo_Unitario)||0;}return Object.entries(grouped).map(([l,v])=>{const a=v['A']||0,b=v['B']||0;const d=a>0?((b-a)/a*100).toFixed(1):'N/A';const s=Math.abs(parseFloat(d))>15?(b>a?'🔴 B più caro':'🟢 B efficiente'):'⚪ In linea';return{json:{linea:l,costo_a:a,costo_b:b,diff_pct:d,segnale:s}};});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "s3-3",
+      "name": "Calcola costo unitario e varianza"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "workbookId": "YOUR_WORKBOOK_ID",
+        "worksheetId": "Analisi Varianza"
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "s3-4",
+      "name": "Salva Excel consolidato"
+    },
+    {
+      "parameters": {
+        "sendTo": "ops@YOUR_COMPANY.com",
+        "subject": "Alert Costi Produzione - Varianza critica rilevata",
+        "message": "Varianza >15% rilevata. Verificare stabilimento B."
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        40,
+        0
+      ],
+      "id": "s3-5",
+      "name": "Gmail alert varianza critica"
+    }
+  ],
+  "connections": {
+    "Email IMAP con report CSV": {
+      "main": [
+        [
+          {
+            "node": "Estrai allegati CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estrai allegati CSV": {
+      "main": [
+        [
+          {
+            "node": "Calcola costo unitario e varianza",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcola costo unitario e varianza": {
+      "main": [
+        [
+          {
+            "node": "Salva Excel consolidato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salva Excel consolidato": {
+      "main": [
+        [
+          {
+            "node": "Gmail alert varianza critica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "analisi-trasversale"
+    },
+    {
+      "name": "slopegraph"
+    }
+  ]
+}

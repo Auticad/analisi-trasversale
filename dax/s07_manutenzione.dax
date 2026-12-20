@@ -1,0 +1,35 @@
+// Misure DAX dello scenario 7, estratte dalla guida HTML della cartella scenario7_predictive_maintenance.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+// Failure_Probability
+Failure_Probability =
+LASTNONBLANK(Telemetry[PredictedFailureProbability], Telemetry[Timestamp])
+
+// Remaining_Useful_Life_Days
+Remaining_Useful_Life_Days =
+LASTNONBLANK(Telemetry[PredictedRUL_Days], Telemetry[Timestamp])
+
+// Machine_Status
+Machine_Status =
+VAR CurrentProb = [Failure_Probability]
+VAR CritThresh = SELECTEDVALUE(MaintenanceRules[CriticalFailureProbability])
+VAR WarnThresh = SELECTEDVALUE(MaintenanceRules[WarningFailureProbability])
+RETURN
+    SWITCH(
+        TRUE(),
+        CurrentProb >= CritThresh, "🔴 Critico",
+        CurrentProb >= WarnThresh, "🟡 Attenzione",
+        "🟢 Operativo"
+    )
+
+// OEE — richiede colonne Availability, Performance, Quality
+OEE =
+VAR Avail = DIVIDE(SUM(MachineLog[PlannedUptime]) - SUM(MachineLog[Downtime]),
+                    SUM(MachineLog[PlannedUptime]), 0)
+VAR Perf  = DIVIDE(SUM(MachineLog[ActualOutput]), SUM(MachineLog[TheoreticalOutput]), 0)
+VAR Qual  = DIVIDE(SUM(MachineLog[GoodOutput]), SUM(MachineLog[ActualOutput]), 0)
+RETURN Avail * Perf * Qual
+
+// Predictive_WorkOrders_Count
+Predictive_WorkOrders_Count =
+COUNTROWS(FILTER(WorkOrders, WorkOrders[Type] = "Predictive"))

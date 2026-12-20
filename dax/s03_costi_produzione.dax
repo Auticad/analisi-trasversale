@@ -1,0 +1,29 @@
+// Misure DAX dello scenario 3, estratte dalla guida HTML della cartella scenario3_costi_produzione.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+// Costo medio Stabilimento A
+Cost_Plant_A =
+CALCULATE(
+    AVERAGE(Production[CostoUnitario]),
+    Production[Stabilimento] = "A"
+)
+
+// Costo medio Stabilimento B
+Cost_Plant_B =
+CALCULATE(
+    AVERAGE(Production[CostoUnitario]),
+    Production[Stabilimento] = "B"
+)
+
+// Varianza percentuale
+Cost_Variance_Pct =
+DIVIDE([Cost_Plant_B] - [Cost_Plant_A], [Cost_Plant_A], 0)
+
+// Segnale automatico
+Cost_Signal =
+SWITCH(
+    TRUE(),
+    [Cost_Variance_Pct] > 0.15, "🔴 B più caro — Audit",
+    [Cost_Variance_Pct] < -0.15, "🟢 B più efficiente — Trasferisci know-how",
+    "⚪ In linea"
+)

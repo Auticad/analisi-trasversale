@@ -1,0 +1,193 @@
+{
+  "id": "AT05EmissioniCO2",
+  "name": "Slopegraph Scenario 5 — Emissioni CO2 Anno Base vs Anno Corrente",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "co2-update",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "s5-1",
+      "name": "Webhook nuovo dato CO2",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "url": "YOUR_ESG_SYSTEM_API/emissions/current",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -740,
+        0
+      ],
+      "id": "s5-2",
+      "name": "Fetch dati completi API ESG"
+    },
+    {
+      "parameters": {
+        "jsCode": "const TARGET=0.20;return $input.all().map(item=>{const d=item.json;const base=parseFloat(d.base_year_emissions)||0,curr=parseFloat(d.current_emissions)||0;const rid=base>0?(base-curr)/base:0;const met=rid>=TARGET;return{json:{divisione:d.division_name,base,anno_corrente:curr,riduzione_pct:(rid*100).toFixed(1)+'%',target_met:met,gap:(( rid-TARGET)*100).toFixed(1)+'%',risparmio:(base-curr).toFixed(0),status:met?'✅ Raggiunto':curr>base?'❌ Aumentato':'⚠ Sotto target'}};});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "s5-3",
+      "name": "Normalizza emissioni e calcola delta"
+    },
+    {
+      "parameters": {
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/YOUR_DATASET_ID/rows",
+        "method": "POST",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "s5-4",
+      "name": "Push a Power BI Dataset"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {},
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "1",
+              "leftValue": "={{ $json.target_met }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equal"
+              }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        40,
+        0
+      ],
+      "id": "s5-5",
+      "name": "If target raggiunto"
+    },
+    {
+      "parameters": {
+        "sendTo": "esg@YOUR_COMPANY.com",
+        "subject": "Target CO2 raggiunto — {{ $json.divisione }}",
+        "message": "Target -20% raggiunto con riduzione {{ $json.riduzione_pct }}."
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        300,
+        0
+      ],
+      "id": "s5-6",
+      "name": "Gmail conferma target"
+    },
+    {
+      "parameters": {
+        "sendTo": "esg@YOUR_COMPANY.com",
+        "subject": "Alert CO2: target NON raggiunto — {{ $json.divisione }}",
+        "message": "Gap: {{ $json.gap }} dal target -20%. Piano azione richiesto."
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "s5-7",
+      "name": "Gmail alert target mancato"
+    }
+  ],
+  "connections": {
+    "Webhook nuovo dato CO2": {
+      "main": [
+        [
+          {
+            "node": "Fetch dati completi API ESG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch dati completi API ESG": {
+      "main": [
+        [
+          {
+            "node": "Normalizza emissioni e calcola delta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizza emissioni e calcola delta": {
+      "main": [
+        [
+          {
+            "node": "Push a Power BI Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push a Power BI Dataset": {
+      "main": [
+        [
+          {
+            "node": "If target raggiunto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If target raggiunto": {
+      "main": [
+        [
+          {
+            "node": "Gmail conferma target",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "analisi-trasversale"
+    },
+    {
+      "name": "slopegraph"
+    }
+  ]
+}

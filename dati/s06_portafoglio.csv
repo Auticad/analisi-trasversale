@@ -1,0 +1,11 @@
+asset,nome,settore,quantita,prezzo,peso_target
+AAPL,Apple Inc.,Tech,120.0,185.2,0.25
+MSFT,Microsoft Corp.,Tech,80.0,378.5,0.2
+GOOGL,Alphabet Inc.,Tech,25.0,165.3,0.12
+AMZN,Amazon.com Inc.,Tech,30.0,183.4,0.1
+BRK.B,Berkshire Hathaway,Finance,200.0,404.1,0.08
+JPM,JPMorgan Chase,Finance,90.0,205.6,0.08
+JNJ,Johnson & Johnson,Healthcare,110.0,147.8,0.07
+BND,Vanguard Bond ETF,Bond,300.0,73.2,0.05
+GLD,SPDR Gold ETF,Commodity,50.0,183.5,0.03
+CASH,Liquidità,Cash,1.0,1.0,0.02

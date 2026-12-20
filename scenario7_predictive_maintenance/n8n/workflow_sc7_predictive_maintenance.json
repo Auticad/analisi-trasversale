@@ -1,0 +1,146 @@
+{
+  "id": "AT07Manutenzion0",
+  "name": "Scenario 7 — IoT Predictive Maintenance & Digital Twin",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "iot-telemetry",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [-1200, 0],
+      "id": "s7-1",
+      "name": "Ricezione telemetria IoT",
+      "webhookId": "YOUR_WEBHOOK_ID"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Feature Engineering: calcola medie mobili e deviazioni standard\n// In produzione: mantieni un buffer storico in Redis o file\nconst item = $input.first().json;\n\nconst temp = parseFloat(item.temperatura) || 70;\nconst vibr = parseFloat(item.vibrazioni) || 1.0;\nconst press = parseFloat(item.pressione) || 6.5;\nconst hours = parseFloat(item.ore_funzionamento) || 0;\n\n// Simulazione rolling avg (in produzione: leggi da cache storica)\nconst temp_avg_3h = temp * (1 + (Math.random() - 0.5) * 0.05);\nconst vibr_std_1h = Math.abs(vibr * 0.15 + (Math.random() - 0.5) * 0.1);\n\n// Flag anomalia semplice\nconst temp_anomaly = temp > 85 || temp < 40;\nconst vibr_anomaly = vibr > 2.5;\n\nreturn [{\n  json: {\n    machine_id: item.machine_id || 'UNKNOWN',\n    machine_type: item.machine_type || 'GENERIC',\n    timestamp: item.timestamp || new Date().toISOString(),\n    temperatura: temp,\n    vibrazioni: vibr,\n    pressione: press,\n    ore_funzionamento: hours,\n    temp_avg_3h: parseFloat(temp_avg_3h.toFixed(2)),\n    vibr_std_1h: parseFloat(vibr_std_1h.toFixed(3)),\n    temp_anomaly,\n    vibr_anomaly,\n    raw_payload: item\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-940, 0],
+      "id": "s7-2",
+      "name": "Feature Engineering"
+    },
+    {
+      "parameters": {
+        "command": "python3 -c \"\nimport json, sys, numpy as np, os\n\ntry:\n    from sklearn.ensemble import IsolationForest\n    import joblib\nexcept ImportError:\n    print(json.dumps({'error': 'sklearn not installed'}))\n    sys.exit(1)\n\n# Parametri dal payload (in produzione: da stdin)\ntemp_avg = float('{{ $json.temp_avg_3h }}')\nvibr_std = float('{{ $json.vibr_std_1h }}')\nmachine_id = '{{ $json.machine_id }}'\n\n# Carica o allena modello\nmodel_path = '/tmp/failure_predictor_{{ $json.machine_type }}.pkl'\n\nif os.path.exists(model_path):\n    model = joblib.load(model_path)\nelse:\n    np.random.seed(42)\n    X_train = np.column_stack([\n        np.random.normal(65, 10, 500),\n        np.random.normal(0.8, 0.3, 500)\n    ])\n    model = IsolationForest(contamination=0.1, random_state=42)\n    model.fit(X_train)\n    joblib.dump(model, model_path)\n\nX_pred = np.array([[temp_avg, vibr_std]])\nanomaly_score = model.decision_function(X_pred)[0]\n\nfailure_prob = max(0.0, min(1.0, 0.5 - anomaly_score * 3))\nrul_days = max(1, int(60 * (1 - failure_prob)))\nstatus = 'Critico' if failure_prob > 0.80 else ('Attenzione' if failure_prob > 0.50 else 'Operativo')\n\nresult = {\n    'machine_id': machine_id,\n    'predicted_failure_probability': round(failure_prob, 3),\n    'predicted_rul_days': rul_days,\n    'machine_status': status,\n    'anomaly_score': round(float(anomaly_score), 4)\n}\nprint(json.dumps(result))\n\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [-680, 0],
+      "id": "s7-3",
+      "name": "Previsione guasti ML"
+    },
+    {
+      "parameters": {
+        "operation": "getRows",
+        "workbookId": "YOUR_WORKBOOK_ID",
+        "worksheetId": "⚙ Regole Manutenzione"
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2,
+      "position": [-420, 0],
+      "id": "s7-4",
+      "name": "Leggi regole Excel"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true },
+          "conditions": [
+            {
+              "id": "failure-critical",
+              "leftValue": "={{ $('Previsione guasti ML').item.json.predicted_failure_probability }}",
+              "rightValue": 0.80,
+              "operator": { "type": "number", "operation": "gte" }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [-160, 0],
+      "id": "s7-5",
+      "name": "Rischio critico?"
+    },
+    {
+      "parameters": {
+        "url": "YOUR_CMMS_API_URL/work-orders",
+        "method": "POST",
+        "authentication": "headerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { machine_id: $('Previsione guasti ML').item.json.machine_id, type: 'Predictive', priority: 'HIGH', description: 'Manutenzione predittiva urgente - Failure probability: ' + ($('Previsione guasti ML').item.json.predicted_failure_probability * 100).toFixed(1) + '% - RUL: ' + $('Previsione guasti ML').item.json.predicted_rul_days + ' giorni', created_by: 'n8n-predictive-system', timestamp: new Date().toISOString() } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [100, -120],
+      "id": "s7-6",
+      "name": "Genera ordine lavoro CMMS"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_MAINTENANCE_EMAIL",
+        "subject": "🔴 ALERT Manutenzione Predittiva — {{ $('Previsione guasti ML').item.json.machine_id }}",
+        "message": "=⚠️ ALERT MANUTENZIONE PREDITTIVA\n\nMacchinario: {{ $('Previsione guasti ML').item.json.machine_id }}\nStato: {{ $('Previsione guasti ML').item.json.machine_status }}\n\nPrevisioni modello AI:\n- Probabilità di guasto: {{ ($('Previsione guasti ML').item.json.predicted_failure_probability * 100).toFixed(1) }}%\n- RUL stimato: {{ $('Previsione guasti ML').item.json.predicted_rul_days }} giorni\n\nDati telemetria corrente:\n- Temperatura media 3h: {{ $('Feature Engineering').item.json.temp_avg_3h }}°C\n- Vibrazioni std 1h: {{ $('Feature Engineering').item.json.vibr_std_1h }} mm/s\n- Ore funzionamento: {{ $('Feature Engineering').item.json.ore_funzionamento }}h\n\nAzione consigliata: intervento preventivo entro {{ $('Previsione guasti ML').item.json.predicted_rul_days }} giorni\n\nUn ordine di lavoro è stato generato automaticamente nel CMMS.\nVerifica la dashboard Power BI per il monitoraggio in tempo reale.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [100, 0],
+      "id": "s7-7",
+      "name": "Alert team manutenzione"
+    },
+    {
+      "parameters": {
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/YOUR_DATASET_ID/rows",
+        "method": "POST",
+        "authentication": "headerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { rows: [{ machine_id: $('Previsione guasti ML').item.json.machine_id, failure_prob: $('Previsione guasti ML').item.json.predicted_failure_probability, rul_days: $('Previsione guasti ML').item.json.predicted_rul_days, status: $('Previsione guasti ML').item.json.machine_status, temperatura: $('Feature Engineering').item.json.temperatura, vibrazioni: $('Feature Engineering').item.json.vibrazioni, pressione: $('Feature Engineering').item.json.pressione, timestamp: $('Feature Engineering').item.json.timestamp }] } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [360, 0],
+      "id": "s7-8",
+      "name": "Aggiorna Digital Twin Power BI"
+    }
+  ],
+  "connections": {
+    "Ricezione telemetria IoT": {
+      "main": [[{ "node": "Feature Engineering", "type": "main", "index": 0 }]]
+    },
+    "Feature Engineering": {
+      "main": [[{ "node": "Previsione guasti ML", "type": "main", "index": 0 }]]
+    },
+    "Previsione guasti ML": {
+      "main": [[{ "node": "Leggi regole Excel", "type": "main", "index": 0 }]]
+    },
+    "Leggi regole Excel": {
+      "main": [[{ "node": "Rischio critico?", "type": "main", "index": 0 }]]
+    },
+    "Rischio critico?": {
+      "main": [
+        [{ "node": "Genera ordine lavoro CMMS", "type": "main", "index": 0 },
+         { "node": "Alert team manutenzione", "type": "main", "index": 0 },
+         { "node": "Aggiorna Digital Twin Power BI", "type": "main", "index": 0 }],
+        [{ "node": "Aggiorna Digital Twin Power BI", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "scenario7-predictive-maintenance",
+    "templateCredsSetupCompleted": false
+  }
+}

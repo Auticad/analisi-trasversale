@@ -1,0 +1,4 @@
+# Dipendenze per i test e per rileggere i workbook Excel:  pip install -r requirements-dev.txt
+-r requirements.txt
+pytest>=8.0
+openpyxl>=3.1

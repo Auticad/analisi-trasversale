@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida — Portfolio Rebalancing & Risk AI</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --accent: #2563eb; --accent-dim: #1d4ed8; --accent-bg: #dbeafe;
+    --code-bg: #f0f9ff; --ok-bg: #d1fae5; --ok-border: #059669;
+    --warn-bg: #fef3c7; --warn-border: #d97706;
+    --body-bg: #ffffff; --text: #1e293b; --text-muted: #64748b;
+    --border: #e2e8f0; --dark: #1e3a5f; --dark-light: #dbeafe;
+    --kw: #1d4ed8; --str: #059669; --num: #c2410c; --var: #7c3aed; --cmt: #64748b;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'IBM Plex Sans', sans-serif; font-size: 14.5px; line-height: 1.75; color: var(--text); background: var(--body-bg); max-width: 960px; margin: 0 auto; padding: 0 32px 80px; }
+  .cover { border-bottom: 4px solid var(--accent); padding: 48px 0 36px; margin-bottom: 48px; }
+  .cover-label { display: inline-block; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 3px 10px; margin-bottom: 16px; }
+  .cover h1 { font-size: 2.1rem; font-weight: 700; color: var(--dark); line-height: 1.25; margin-bottom: 12px; }
+  .cover h1 span { color: var(--accent); }
+  .cover-meta { font-size: 12px; color: var(--text-muted); font-style: italic; }
+  .toc { background: var(--dark-light); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 48px; }
+  .toc h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 10px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent); text-decoration: none; font-size: 13.5px; }
+  .toc a:hover { text-decoration: underline; }
+  h2 { font-size: 1.3rem; font-weight: 700; color: var(--dark); margin: 48px 0 16px; padding-bottom: 10px; border-bottom: 2px solid var(--dark-light); }
+  h3 { font-size: 1rem; font-weight: 700; color: var(--dark); margin: 28px 0 12px; }
+  p { margin-bottom: 14px; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-bg); padding: 14px 18px; border-radius: 0 6px 6px 0; margin: 20px 0; }
+  .callout-warn { border-left-color: var(--warn-border); background: var(--warn-bg); }
+  .callout-ok { border-left-color: var(--ok-border); background: var(--ok-bg); }
+  .callout strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; color: var(--accent-dim); }
+  .callout-warn strong { color: var(--warn-border); }
+  .callout-ok strong { color: var(--ok-border); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; padding: 16px 18px; overflow-x: auto; margin: 16px 0; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.6; }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--border); }
+  .kw { color: var(--kw); font-weight: 600; }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .cmt { color: var(--cmt); font-style: italic; }
+  .var { color: var(--var); }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 13.5px; }
+  th { background: var(--dark); color: #fff; padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-buy { background: #d1fae5; color: #065f46; }
+  .badge-sell { background: #fee2e2; color: #991b1b; }
+  .badge-hold { background: #f1f5f9; color: #475569; }
+  .badge-risk { background: #fef3c7; color: #92400e; }
+  .step-list { counter-reset: steps; }
+  .step-list li { counter-increment: steps; list-style: none; padding: 10px 0 10px 48px; position: relative; border-bottom: 1px solid var(--border); }
+  .step-list li::before { content: counter(steps); position: absolute; left: 0; width: 32px; height: 32px; background: var(--accent); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+  .flow-box { background: var(--dark-light); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 20px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 2; }
+  .chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; margin: 2px; }
+  .chip-excel { background: #d1fae5; color: #065f46; }
+  .chip-python { background: #dbeafe; color: #1d4ed8; }
+  .chip-dax { background: #ede9fe; color: #5b21b6; }
+  .chip-n8n { background: #fef3c7; color: #92400e; }
+  .chip-ai { background: #fce7f3; color: #9d174d; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="cover-label">Analisi Trasversale — Scenario 6 · Finanza</span>
+  <h1>Algorithmic <span>Portfolio Rebalancing</span><br>&amp; Risk AI</h1>
+  <p class="cover-meta">Excel 365 · Python (scikit-learn / pandas) · DAX Power BI · n8n su Docker — Guida tecnica completa</p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#contesto">Contesto e obiettivo</a></li>
+    <li><a href="#dati">Struttura dati Excel</a></li>
+    <li><a href="#excel">Slopegraph in Excel (Peso Pre vs Post)</a></li>
+    <li><a href="#python">Script Python — ribilanciamento e VaR</a></li>
+    <li><a href="#dax">Misure DAX in Power BI</a></li>
+    <li><a href="#n8n">Workflow n8n</a></li>
+    <li><a href="#vantaggi">Vantaggi e limiti</a></li>
+  </ol>
+</div>
+
+<!-- ═══════════════════════════════ CONTESTO ═══════════════════════════════ -->
+<h2 id="contesto">1. Contesto e obiettivo</h2>
+
+<p>Un portafoglio di investimento tende nel tempo ad allontanarsi dalle allocazioni target per effetto della variazione dei prezzi. Riportarlo in linea (rebalancing) è un'operazione che i gestori eseguono periodicamente — ma farlo a mano su dati freschi di mercato è lento e soggetto a errori. L'obiettivo di questo scenario è automatizzare l'intera pipeline: scarico dati → calcolo deviazioni → previsione rischio con ML → alert e aggiornamento Power BI.</p>
+
+<p>Il grafico principale è uno <strong>slopegraph</strong> che confronta il peso percentuale di ogni asset <em>prima</em> del ribilanciamento con quello <em>dopo</em>, evidenziando gli asset che si trovano fuori soglia (Buy/Sell) rispetto a quelli che restano stabili (Hold).</p>
+
+<div class="callout">
+  <strong>Perché uno slopegraph qui</strong>
+  Lo slopegraph è la scelta giusta perché mostra simultaneamente il valore di partenza, quello di arrivo e la direzione del cambiamento per ogni asset — esattamente il tipo di confronto bidirezionale che serve per valutare un ribilanciamento.
+</div>
+
+<p><span class="chip chip-excel">Excel</span> <span class="chip chip-python">Python</span> <span class="chip chip-ai">AI/ML</span> <span class="chip chip-dax">DAX</span> <span class="chip chip-n8n">n8n</span></p>
+
+<!-- ═══════════════════════════════ DATI ═══════════════════════════════ -->
+<h2 id="dati">2. Struttura dati Excel</h2>
+
+<p>Il file <code>slopegraph_portfolio_rebalancing.xlsx</code> segue lo schema a fogli collegati standard del progetto.</p>
+
+<h3>Foglio ⚙ Configurazione</h3>
+<table>
+  <tr><th>Parametro</th><th>Valore default</th><th>Descrizione</th></tr>
+  <tr><td>Soglia Ribilanciamento</td><td>5%</td><td>Deviazione minima per generare raccomandazione</td></tr>
+  <tr><td>Tolleranza Rischio</td><td>Moderata</td><td>Bassa / Moderata / Alta</td></tr>
+  <tr><td>VaR Confidenza</td><td>95%</td><td>Livello di confidenza per il calcolo del VaR</td></tr>
+  <tr><td>Orizzonte VaR (giorni)</td><td>1</td><td>Orizzonte temporale per il VaR</td></tr>
+  <tr><td>Data Riferimento</td><td>Dinamica</td><td>=OGGI() — aggiornata automaticamente</td></tr>
+</table>
+
+<h3>Foglio 📊 Portafoglio Corrente</h3>
+<table>
+  <tr><th>Colonna</th><th>Tipo</th><th>Descrizione</th></tr>
+  <tr><td>AssetID</td><td>Testo</td><td>Identificativo univoco (es. AAPL, MSFT)</td></tr>
+  <tr><td>Nome</td><td>Testo</td><td>Nome completo dell'asset</td></tr>
+  <tr><td>Settore</td><td>Testo</td><td>Settore di appartenenza (Tech, Finance…)</td></tr>
+  <tr><td>Quantità</td><td>Numero</td><td>Numero di unità detenute</td></tr>
+  <tr><td>Prezzo_Attuale</td><td>€</td><td>Prezzo corrente recuperato da API</td></tr>
+  <tr><td>Valore_Attuale</td><td>€</td><td>=Quantità × Prezzo_Attuale</td></tr>
+  <tr><td>Peso_Attuale_Pct</td><td>%</td><td>=Valore / Totale Portafoglio</td></tr>
+  <tr><td>Peso_Target_Pct</td><td>%</td><td>Allocazione desiderata</td></tr>
+  <tr><td>Deviazione_Pct</td><td>%</td><td>=Peso_Attuale - Peso_Target</td></tr>
+  <tr><td>Azione</td><td>Testo</td><td>Buy / Sell / Hold (formula IF)</td></tr>
+</table>
+
+<h3>Foglio 📈 Analisi Ribilanciamento</h3>
+<p>Calcola per ogni asset la quantità da comprare o vendere per rientrare nel target, tenendo conto del costo di transazione stimato (0,1% per operazione come default).</p>
+
+<h3>Foglio 🎯 Metriche Rischio</h3>
+<p>Contiene i valori calcolati da Python e riletti in Excel: VaR (1 giorno, 95%), CVaR, Sharpe Ratio, Beta del portafoglio. Le celle si aggiornano quando n8n scrive nuovi valori sul file.</p>
+
+<h3>Foglio 📉 Slopegraph (dati)</h3>
+<table>
+  <tr><th>Asset</th><th>Peso_Pre (%)</th><th>Peso_Post (%)</th><th>Azione</th></tr>
+  <tr><td>AAPL</td><td>28,4</td><td>25,0</td><td>Sell</td></tr>
+  <tr><td>MSFT</td><td>18,1</td><td>20,0</td><td>Buy</td></tr>
+  <tr><td>GOOGL</td><td>11,3</td><td>12,0</td><td>Buy</td></tr>
+  <tr><td>AMZN</td><td>9,7</td><td>10,0</td><td>Hold</td></tr>
+  <tr><td>BRK.B</td><td>8,2</td><td>8,0</td><td>Hold</td></tr>
+  <tr><td>JPM</td><td>7,4</td><td>8,0</td><td>Buy</td></tr>
+  <tr><td>JNJ</td><td>6,1</td><td>7,0</td><td>Buy</td></tr>
+  <tr><td>BND</td><td>5,9</td><td>5,0</td><td>Sell</td></tr>
+  <tr><td>GLD</td><td>3,2</td><td>3,0</td><td>Hold</td></tr>
+  <tr><td>CASH</td><td>1,7</td><td>2,0</td><td>Buy</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ EXCEL ═══════════════════════════════ -->
+<h2 id="excel">3. Slopegraph in Excel (Peso Pre vs Post)</h2>
+
+<h3>Costruire il grafico</h3>
+<ol class="step-list">
+  <li>Seleziona l'intervallo del foglio <strong>📉 Slopegraph (dati)</strong>: colonne Asset, Peso_Pre, Peso_Post</li>
+  <li>Inserisci → Grafico → Linee → <strong>Grafico a linee con indicatori</strong></li>
+  <li>Asse X: nomi degli asset. Serie 1 = Peso_Pre, Serie 2 = Peso_Post</li>
+  <li>Formatta Serie 1 (Pre): linea grigia tratteggiata, indicatori grigi ◆</li>
+  <li>Formatta Serie 2 (Post): linea colorata per azione — verde (Buy), rossa (Sell), grigia (Hold)</li>
+  <li>Aggiungi etichette dati alle estremità: valore % per ogni punto</li>
+  <li>Elimina la legenda dell'asse X classico; aggiungi etichette testuali "PRE" e "POST" come caselle di testo</li>
+</ol>
+
+<div class="callout callout-warn">
+  <strong>Attenzione — colori condizionali in Excel</strong>
+  Excel non supporta colori per punto in una stessa serie. Soluzione: crea una serie separata per Buy, una per Sell, una per Hold — poi formatta ciascuna con il suo colore. La formula nel foglio "Slopegraph (dati)" separa automaticamente i valori nelle colonne Buy/Sell/Hold.
+</div>
+
+<h3>Formula per colonne separate (Buy / Sell / Hold)</h3>
+<pre>=<span class="kw">IF</span>(D2=<span class="str">"Buy"</span>, C2, <span class="kw">NA</span>())</pre>
+<p>Dove D2 = colonna Azione, C2 = Peso_Post. Ripeti per Sell e Hold. In questo modo ogni serie ha solo i punti pertinenti, il resto è #N/D (invisibile nel grafico).</p>
+
+<!-- ═══════════════════════════════ PYTHON ═══════════════════════════════ -->
+<h2 id="python">4. Script Python — ribilanciamento e VaR</h2>
+
+<p>Lo script principale si trova in <code>slopegraph_s6.py</code> e produce il grafico pubblicabile oltre al calcolo delle metriche di rischio.</p>
+
+<pre><span class="cmt"># slopegraph_s6.py — Portfolio Rebalancing Slopegraph + Risk Metrics</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> matplotlib.patches <span class="kw">as</span> mpatches
+<span class="kw">from</span> sklearn.ensemble <span class="kw">import</span> RandomForestRegressor
+
+<span class="cmt"># ── Dati portafoglio ──────────────────────────────────────────────────────</span>
+data = {
+    <span class="str">'Asset'</span>:    [<span class="str">'AAPL'</span>,  <span class="str">'MSFT'</span>,  <span class="str">'GOOGL'</span>, <span class="str">'AMZN'</span>,  <span class="str">'BRK.B'</span>,
+                 <span class="str">'JPM'</span>,   <span class="str">'JNJ'</span>,   <span class="str">'BND'</span>,   <span class="str">'GLD'</span>,   <span class="str">'CASH'</span>],
+    <span class="str">'Pre'</span>:     [<span class="num">28.4</span>,   <span class="num">18.1</span>,   <span class="num">11.3</span>,   <span class="num">9.7</span>,    <span class="num">8.2</span>,
+                <span class="num">7.4</span>,    <span class="num">6.1</span>,    <span class="num">5.9</span>,    <span class="num">3.2</span>,    <span class="num">1.7</span>],
+    <span class="str">'Post'</span>:    [<span class="num">25.0</span>,   <span class="num">20.0</span>,   <span class="num">12.0</span>,   <span class="num">10.0</span>,   <span class="num">8.0</span>,
+                <span class="num">8.0</span>,    <span class="num">7.0</span>,    <span class="num">5.0</span>,    <span class="num">3.0</span>,    <span class="num">2.0</span>],
+    <span class="str">'Azione'</span>:  [<span class="str">'Sell'</span>, <span class="str">'Buy'</span>,  <span class="str">'Buy'</span>,  <span class="str">'Hold'</span>, <span class="str">'Hold'</span>,
+                <span class="str">'Buy'</span>,  <span class="str">'Buy'</span>,  <span class="str">'Sell'</span>, <span class="str">'Hold'</span>, <span class="str">'Buy'</span>],
+}
+df = pd.DataFrame(data)
+
+<span class="cmt"># ── Colori per azione ─────────────────────────────────────────────────────</span>
+COLOR_MAP = {<span class="str">'Buy'</span>: <span class="str">'#059669'</span>, <span class="str">'Sell'</span>: <span class="str">'#dc2626'</span>, <span class="str">'Hold'</span>: <span class="str">'#94a3b8'</span>}
+df[<span class="str">'color'</span>] = df[<span class="str">'Azione'</span>].map(COLOR_MAP)
+
+<span class="cmt"># ── Slopegraph ────────────────────────────────────────────────────────────</span>
+fig, ax = plt.subplots(figsize=(<span class="num">10</span>, <span class="num">7</span>))
+ax.set_xlim(<span class="num">-0.4</span>, <span class="num">1.4</span>)
+ax.set_ylim(<span class="num">0</span>, <span class="num">32</span>)
+ax.axis(<span class="str">'off'</span>)
+
+<span class="kw">for</span> _, row <span class="kw">in</span> df.iterrows():
+    ax.plot([<span class="num">0</span>, <span class="num">1</span>], [row[<span class="str">'Pre'</span>], row[<span class="str">'Post'</span>]],
+            color=row[<span class="str">'color'</span>], linewidth=<span class="num">2.0</span>, alpha=<span class="num">0.85</span>)
+    ax.scatter([<span class="num">0</span>, <span class="num">1</span>], [row[<span class="str">'Pre'</span>], row[<span class="str">'Post'</span>]],
+               color=row[<span class="str">'color'</span>], s=<span class="num">55</span>, zorder=<span class="num">5</span>)
+    <span class="cmt"># Etichette sinistra (Pre)</span>
+    ax.text(-<span class="num">0.05</span>, row[<span class="str">'Pre'</span>], <span class="str">f"</span>{row[<span class="str">'Asset'</span>]}<span class="str">  </span>{row[<span class="str">'Pre'</span>]}<span class="str">%"</span>,
+            ha=<span class="str">'right'</span>, va=<span class="str">'center'</span>, fontsize=<span class="num">9</span>, color=<span class="str">'#1e293b'</span>)
+    <span class="cmt"># Etichette destra (Post) con badge azione</span>
+    badge = {<span class="str">'Buy'</span>: <span class="str">'▲'</span>, <span class="str">'Sell'</span>: <span class="str">'▼'</span>, <span class="str">'Hold'</span>: <span class="str">'●'</span>}[row[<span class="str">'Azione'</span>]]
+    ax.text(<span class="num">1.05</span>, row[<span class="str">'Post'</span>], <span class="str">f"</span>{row[<span class="str">'Post'</span>]}<span class="str">%  </span>{badge}<span class="str"> </span>{row[<span class="str">'Asset'</span>]}<span class="str">"</span>,
+            ha=<span class="str">'left'</span>, va=<span class="str">'center'</span>, fontsize=<span class="num">9</span>, color=row[<span class="str">'color'</span>])
+
+ax.text(<span class="num">0</span>, <span class="num">31</span>, <span class="str">'PESO PRE\nRibilanciamento'</span>, ha=<span class="str">'center'</span>, fontsize=<span class="num">10</span>, fontweight=<span class="str">'bold'</span>, color=<span class="str">'#1e3a5f'</span>)
+ax.text(<span class="num">1</span>, <span class="num">31</span>, <span class="str">'PESO POST\nRibilanciamento'</span>, ha=<span class="str">'center'</span>, fontsize=<span class="num">10</span>, fontweight=<span class="str">'bold'</span>, color=<span class="str">'#1e3a5f'</span>)
+
+patches = [mpatches.Patch(color=v, label=k) <span class="kw">for</span> k, v <span class="kw">in</span> COLOR_MAP.items()]
+ax.legend(handles=patches, loc=<span class="str">'upper center'</span>, ncol=<span class="num">3</span>, frameon=<span class="kw">False</span>, fontsize=<span class="num">9</span>)
+
+ax.axvline(<span class="num">0</span>, color=<span class="str">'#cbd5e1'</span>, linewidth=<span class="num">0.8</span>)
+ax.axvline(<span class="num">1</span>, color=<span class="str">'#cbd5e1'</span>, linewidth=<span class="num">0.8</span>)
+
+plt.title(<span class="str">'Ribilanciamento Portafoglio — Peso Asset Pre vs Post'</span>, fontsize=<span class="num">13</span>, fontweight=<span class="str">'bold'</span>, pad=<span class="num">20</span>, color=<span class="str">'#1e3a5f'</span>)
+plt.tight_layout()
+plt.savefig(<span class="str">'slopegraph_s6.png'</span>, dpi=<span class="num">150</span>, bbox_inches=<span class="str">'tight'</span>)
+plt.savefig(<span class="str">'slopegraph_s6.svg'</span>, bbox_inches=<span class="str">'tight'</span>)
+plt.show()
+<span class="kw">print</span>(<span class="str">"Grafici salvati: slopegraph_s6.png, slopegraph_s6.svg"</span>)
+
+<span class="cmt"># ── Calcolo VaR semplificato ──────────────────────────────────────────────</span>
+<span class="kw">def</span> calculate_var(returns: np.ndarray, confidence: <span class="var">float</span> = <span class="num">0.95</span>) -&gt; <span class="var">float</span>:
+    <span class="str">"""VaR parametrico (distribuzione normale)."""</span>
+    mu = np.mean(returns)
+    sigma = np.std(returns)
+    <span class="kw">from</span> scipy.stats <span class="kw">import</span> norm
+    <span class="kw">return</span> -(mu + norm.ppf(<span class="num">1</span> - confidence) * sigma)
+
+<span class="cmt"># Rendimenti storici simulati (in produzione: da API)</span>
+np.random.seed(<span class="num">42</span>)
+portfolio_returns = np.random.normal(<span class="num">0.0005</span>, <span class="num">0.012</span>, <span class="num">252</span>)
+var_95 = calculate_var(portfolio_returns, confidence=<span class="num">0.95</span>)
+<span class="kw">print</span>(<span class="str">f"VaR (95%, 1 giorno): </span>{var_95:<span class="num">.4f</span>}<span class="str"> ({var_95*100:<span class="num">.2f</span>}%)"</span>)
+</pre>
+
+<div class="callout callout-ok">
+  <strong>Esecuzione</strong>
+  Attiva il venv (<code>venv\Scripts\activate</code> su Windows), poi esegui <code>python slopegraph_s6.py</code> dalla cartella <code>scenario6_portfolio_rebalancing/</code>.
+</div>
+
+<!-- ═══════════════════════════════ DAX ═══════════════════════════════ -->
+<h2 id="dax">5. Misure DAX in Power BI</h2>
+
+<p>Il modello dati di Power BI per questo scenario include 4 tabelle: <code>Portfolio</code>, <code>Assets</code>, <code>PortfolioParameters</code>, <code>RiskMetrics</code>.</p>
+
+<h3>Peso attuale di un asset</h3>
+<pre><span class="cmt">// Asset_Weight</span>
+Asset_Weight =
+<span class="kw">VAR</span> TotalValue = <span class="kw">SUMX</span>(Portfolio, Portfolio[Quantity] * <span class="kw">RELATED</span>(Assets[CurrentPrice]))
+<span class="kw">VAR</span> AssetValue = <span class="kw">SUMX</span>(
+    <span class="kw">FILTER</span>(Portfolio, Portfolio[AssetID] = <span class="kw">SELECTEDVALUE</span>(Assets[AssetID])),
+    Portfolio[Quantity] * <span class="kw">RELATED</span>(Assets[CurrentPrice])
+)
+<span class="kw">RETURN</span> <span class="kw">DIVIDE</span>(AssetValue, TotalValue, <span class="num">0</span>)</pre>
+
+<h3>VaR normalizzato sul valore del portafoglio</h3>
+<pre><span class="cmt">// Portfolio_VaR_Normalized</span>
+Portfolio_VaR_Normalized =
+<span class="kw">VAR</span> CurrentVaR = <span class="kw">SUM</span>(RiskMetrics[VaR])
+<span class="kw">VAR</span> PortfolioValue = <span class="kw">SUMX</span>(Portfolio, Portfolio[Quantity] * <span class="kw">RELATED</span>(Assets[CurrentPrice]))
+<span class="kw">RETURN</span> <span class="kw">DIVIDE</span>(CurrentVaR, PortfolioValue, <span class="num">0</span>) * <span class="num">100</span></pre>
+
+<h3>Necessità di ribilanciamento</h3>
+<pre><span class="cmt">// Needs_Rebalancing</span>
+Needs_Rebalancing =
+<span class="kw">VAR</span> CurrentWeight = [Asset_Weight]
+<span class="kw">VAR</span> TargetWeight = <span class="kw">SELECTEDVALUE</span>(PortfolioParameters[TargetWeight])
+<span class="kw">VAR</span> Threshold = <span class="kw">SELECTEDVALUE</span>(PortfolioParameters[RebalanceThreshold])
+<span class="kw">RETURN</span> <span class="kw">IF</span>(<span class="kw">ABS</span>(CurrentWeight - TargetWeight) &gt; Threshold, <span class="str">"Sì"</span>, <span class="str">"No"</span>)</pre>
+
+<h3>P&amp;L giornaliero del portafoglio</h3>
+<pre><span class="cmt">// Daily_PnL</span>
+Daily_PnL =
+<span class="kw">SUMX</span>(
+    Portfolio,
+    Portfolio[Quantity] * (<span class="kw">RELATED</span>(Assets[CurrentPrice]) - <span class="kw">RELATED</span>(Assets[PreviousClose]))
+)</pre>
+
+<!-- ═══════════════════════════════ N8N ═══════════════════════════════ -->
+<h2 id="n8n">6. Workflow n8n</h2>
+
+<p>Il workflow è schedulato ogni lunedì mattina alle 09:00 UTC e orchestra l'intera pipeline. La guida dettagliata è in <a href="n8n/guida_n8n_portfolio_rebalancing.html">n8n/guida_n8n_portfolio_rebalancing.html</a>.</p>
+
+<div class="flow-box">
+Cron → Lunedì 09:00 UTC<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+HTTP Request → Alpha Vantage / Yahoo Finance API (prezzi correnti)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+Code (Python) → pulizia dati + calcolo pesi attuali<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+Execute Command → script Python ML (VaR, CVaR, raccomandazioni)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+Microsoft Excel 365 → leggi parametri e pesi target<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+IF → deviazione &gt; soglia?<br>
+&nbsp;YES │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ NO<br>
+HTTP Request → Push Power BI&nbsp;&nbsp;&nbsp;&nbsp;(solo aggiorna dataset)<br>
+Gmail → Alert gestore<br>
+</div>
+
+<h3>Nodi principali</h3>
+<table>
+  <tr><th>Nodo</th><th>Tipo</th><th>Funzione</th></tr>
+  <tr><td>Trigger settimanale</td><td>Schedule Trigger</td><td>Cron ogni lunedì 09:00 UTC</td></tr>
+  <tr><td>Fetch prezzi mercato</td><td>HTTP Request</td><td>GET Alpha Vantage TIME_SERIES_DAILY</td></tr>
+  <tr><td>Pulizia e pesi</td><td>Code (Python)</td><td>Calcola CurrentWeight per ogni asset</td></tr>
+  <tr><td>Analisi rischio ML</td><td>Execute Command</td><td>Esegue script Python con VaR + raccomandazioni</td></tr>
+  <tr><td>Leggi parametri Excel</td><td>Microsoft Excel 365</td><td>Legge TargetWeight e soglie da OneDrive</td></tr>
+  <tr><td>Valuta deviazione</td><td>IF</td><td>ABS(attuale - target) &gt; soglia?</td></tr>
+  <tr><td>Push Power BI</td><td>HTTP Request</td><td>POST al Push Dataset con nuovi pesi e metriche</td></tr>
+  <tr><td>Alert gestore</td><td>Gmail</td><td>Email con riepilogo ribilanciamento suggerito</td></tr>
+</table>
+
+<!-- ═══════════════════════════════ VANTAGGI ═══════════════════════════════ -->
+<h2 id="vantaggi">7. Vantaggi e limiti</h2>
+
+<table>
+  <tr><th></th><th>Aspetto</th><th>Note</th></tr>
+  <tr><td class="badge badge-buy">Pro</td><td>Decisioni guidate da dati freschi</td><td>Il ribilanciamento avviene su prezzi aggiornati, non su stime manuali</td></tr>
+  <tr><td class="badge badge-buy">Pro</td><td>Parametri modificabili in Excel</td><td>Il gestore cambia soglie senza toccare il codice</td></tr>
+  <tr><td class="badge badge-buy">Pro</td><td>Alert automatici</td><td>Nessun controllo manuale settimanale</td></tr>
+  <tr><td class="badge badge-risk">Attenzione</td><td>Modello ML placeholder</td><td>Il VaR parametrico è semplice; in produzione serve un modello storico o Monte Carlo</td></tr>
+  <tr><td class="badge badge-sell">Limite</td><td>Non esegue ordini reali</td><td>Il workflow genera raccomandazioni — l'esecuzione degli ordini richiede l'integrazione con un broker API (es. Interactive Brokers)</td></tr>
+  <tr><td class="badge badge-sell">Limite</td><td>Costi di transazione non ottimizzati</td><td>Il calcolo non considera tax-loss harvesting o lotti fiscali</td></tr>
+</table>
+
+<div class="callout callout-warn">
+  <strong>Disclaimer</strong>
+  Questo scenario è a scopo didattico e dimostrativo. Non costituisce consulenza finanziaria. Le raccomandazioni di ribilanciamento generate automaticamente devono essere sempre validate da un professionista prima di essere eseguite.
+</div>
+
+<p style="margin-top:48px; font-size:12px; color:var(--text-muted);">Scenario 6 · Analisi Trasversale Avanzata — Finanza &amp; IoT · Aggiornato 2026-06-06</p>
+
+</body>
+</html>

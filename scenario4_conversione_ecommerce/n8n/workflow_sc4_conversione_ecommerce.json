@@ -1,0 +1,143 @@
+{
+  "id": "AT04Conversione0",
+  "name": "Slopegraph Scenario 4 — Conversione E-commerce Desktop vs Mobile",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 7 * * 1"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "s4-1",
+      "name": "Trigger settimanale"
+    },
+    {
+      "parameters": {
+        "url": "https://analyticsdata.googleapis.com/v1beta/properties/YOUR_GA4_PROPERTY_ID:runReport",
+        "method": "POST",
+        "authentication": "oAuth2",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -740,
+        0
+      ],
+      "id": "s4-2",
+      "name": "Fetch GA4 sessioni e transazioni"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows=($input.first().json.rows||[]);const byCat={};for(const r of rows){const dev=r.dimensionValues[0].value,cat=r.dimensionValues[1].value,s=parseInt(r.metricValues[0].value)||0,t=parseInt(r.metricValues[1].value)||0;if(!byCat[cat])byCat[cat]={};byCat[cat][dev]={s,t,cr:s>0?t/s:0};}return Object.entries(byCat).map(([cat,d])=>{const dk=d.desktop||{cr:0},m=d.mobile||{cr:0};const gap=Math.round((dk.cr-m.cr)*10000);return{json:{categoria:cat,cr_desktop:dk.cr,cr_mobile:m.cr,gap_bps:gap,priorita:gap>150?'Alta':gap>80?'Media':'Bassa'}};});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "s4-3",
+      "name": "Calcola tasso conversione"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "workbookId": "YOUR_SHAREPOINT_WORKBOOK_ID",
+        "worksheetId": "Tassi Conversione"
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "s4-4",
+      "name": "Aggiorna Excel SharePoint"
+    },
+    {
+      "parameters": {
+        "sendTo": "ecommerce@YOUR_COMPANY.com",
+        "subject": "Report CR Desktop vs Mobile — settimana corrente",
+        "message": "Report conversioni e-commerce aggiornato."
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        40,
+        0
+      ],
+      "id": "s4-5",
+      "name": "Gmail report settimanale"
+    }
+  ],
+  "connections": {
+    "Trigger settimanale": {
+      "main": [
+        [
+          {
+            "node": "Fetch GA4 sessioni e transazioni",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch GA4 sessioni e transazioni": {
+      "main": [
+        [
+          {
+            "node": "Calcola tasso conversione",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcola tasso conversione": {
+      "main": [
+        [
+          {
+            "node": "Aggiorna Excel SharePoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggiorna Excel SharePoint": {
+      "main": [
+        [
+          {
+            "node": "Gmail report settimanale",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "analisi-trasversale"
+    },
+    {
+      "name": "slopegraph"
+    }
+  ]
+}

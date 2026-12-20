@@ -1,0 +1,31 @@
+// Misure DAX dello scenario 6, estratte dalla guida HTML della cartella scenario6_portfolio_rebalancing.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+// Asset_Weight
+Asset_Weight =
+VAR TotalValue = SUMX(Portfolio, Portfolio[Quantity] * RELATED(Assets[CurrentPrice]))
+VAR AssetValue = SUMX(
+    FILTER(Portfolio, Portfolio[AssetID] = SELECTEDVALUE(Assets[AssetID])),
+    Portfolio[Quantity] * RELATED(Assets[CurrentPrice])
+)
+RETURN DIVIDE(AssetValue, TotalValue, 0)
+
+// Portfolio_VaR_Normalized
+Portfolio_VaR_Normalized =
+VAR CurrentVaR = SUM(RiskMetrics[VaR])
+VAR PortfolioValue = SUMX(Portfolio, Portfolio[Quantity] * RELATED(Assets[CurrentPrice]))
+RETURN DIVIDE(CurrentVaR, PortfolioValue, 0) * 100
+
+// Needs_Rebalancing
+Needs_Rebalancing =
+VAR CurrentWeight = [Asset_Weight]
+VAR TargetWeight = SELECTEDVALUE(PortfolioParameters[TargetWeight])
+VAR Threshold = SELECTEDVALUE(PortfolioParameters[RebalanceThreshold])
+RETURN IF(ABS(CurrentWeight - TargetWeight) > Threshold, "Sì", "No")
+
+// Daily_PnL
+Daily_PnL =
+SUMX(
+    Portfolio,
+    Portfolio[Quantity] * (RELATED(Assets[CurrentPrice]) - RELATED(Assets[PreviousClose]))
+)

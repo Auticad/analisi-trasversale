@@ -1,0 +1,11 @@
+// Misure DAX dello scenario 10. Stato: NON provate in Power BI.
+// Tabella ipotizzata: Esg[unita], Esg[anno], Esg[punteggio] (da 0 a 100, calcolato in Python).
+
+Punteggio_2023 = CALCULATE(AVERAGE(Esg[punteggio]), Esg[anno] = 2023)
+
+Punteggio_2024 = CALCULATE(AVERAGE(Esg[punteggio]), Esg[anno] = 2024)
+
+Variazione_Punteggio = [Punteggio_2024] - [Punteggio_2023]
+
+Unita_In_Peggioramento =
+COUNTROWS(FILTER(VALUES(Esg[unita]), [Variazione_Punteggio] < 0))

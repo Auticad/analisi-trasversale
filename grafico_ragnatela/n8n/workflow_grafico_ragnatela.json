@@ -1,0 +1,132 @@
+{
+  "id": "AT00GraficoRadar",
+  "name": "Grafico Ragnatela — Aggiornamento mensile KPI radar",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 8 1 * *" }] }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-1200, 0],
+      "id": "schedule-ragnatela",
+      "name": "Trigger mensile (1° del mese ore 08:00)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "1", "name": "periodo", "value": "={{ new Date().toLocaleDateString('it-IT', {month:'long', year:'numeric'}) }}", "type": "string" },
+            { "id": "2", "name": "timestamp", "value": "={{ new Date().toISOString() }}", "type": "string" }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [-960, 0],
+      "id": "set-metadata",
+      "name": "Set Metadata periodo"
+    },
+    {
+      "parameters": {
+        "url": "YOUR_API_ENDPOINT/kpi",
+        "authentication": "headerAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer YOUR_API_TOKEN" }] },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-720, 0],
+      "id": "fetch-kpi",
+      "name": "Fetch KPI da API"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalizza i KPI su scala 0-10 per il grafico radar\nconst data = $input.first().json;\n\n// Mappa i valori grezzi dell'API agli assi del radar\nconst kpiMap = {\n  qualita_prodotto:   parseFloat(data.quality_score) || 0,\n  efficienza_ops:     parseFloat(data.ops_efficiency) || 0,\n  soddisfazione_cliente: parseFloat(data.csat) || 0,\n  performance_finanziaria: parseFloat(data.financial_kpi) || 0,\n  innovazione:        parseFloat(data.innovation_index) || 0,\n  sostenibilita:      parseFloat(data.esg_score) || 0\n};\n\n// Normalizza su scala 0-10\nconst normalize = (val, min, max) => Math.min(10, Math.max(0, ((val - min) / (max - min)) * 10));\n\nreturn [{\n  json: {\n    periodo: $('Set Metadata periodo').first().json.periodo,\n    assi: {\n      qualita_prodotto:   normalize(kpiMap.qualita_prodotto, 0, 100),\n      efficienza_ops:     normalize(kpiMap.efficienza_ops, 0, 100),\n      soddisfazione_cliente: normalize(kpiMap.soddisfazione_cliente, 0, 10),\n      performance_finanziaria: normalize(kpiMap.performance_finanziaria, 0, 100),\n      innovazione:        normalize(kpiMap.innovazione, 0, 100),\n      sostenibilita:      normalize(kpiMap.sostenibilita, 0, 100)\n    },\n    raw: kpiMap\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-480, 0],
+      "id": "normalize-kpi",
+      "name": "Normalizza KPI (0-10)"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": { "value": "YOUR_SPREADSHEET_ID", "mode": "id" },
+        "sheetName": { "value": "KPI_Storici", "mode": "name" },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Periodo": "={{ $json.periodo }}",
+            "Qualità Prodotto": "={{ $json.assi.qualita_prodotto }}",
+            "Efficienza Ops": "={{ $json.assi.efficienza_ops }}",
+            "Soddisfazione Cliente": "={{ $json.assi.soddisfazione_cliente }}",
+            "Performance Finanziaria": "={{ $json.assi.performance_finanziaria }}",
+            "Innovazione": "={{ $json.assi.innovazione }}",
+            "Sostenibilità": "={{ $json.assi.sostenibilita }}"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [-240, -100],
+      "id": "write-sheets",
+      "name": "Salva in Google Sheets"
+    },
+    {
+      "parameters": {
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/YOUR_DATASET_ID/rows",
+        "authentication": "headerAuth",
+        "method": "POST",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Authorization", "value": "Bearer YOUR_POWERBI_TOKEN" }] },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [{
+            "name": "rows",
+            "value": "=[{{ JSON.stringify([$json]) }}]"
+          }]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-240, 100],
+      "id": "push-powerbi",
+      "name": "Push a Power BI Dataset"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "📊 Report Mensile Grafico Radar — {{ $('Set Metadata periodo').first().json.periodo }}",
+        "emailType": "html",
+        "message": "<h2>Report KPI Mensile — Grafico Radar</h2><p>I KPI del mese di <strong>{{ $('Set Metadata periodo').first().json.periodo }}</strong> sono stati aggiornati.</p><ul>{% for key, val in $('Normalizza KPI (0-10)').first().json.assi %}<li><strong>{{ key }}</strong>: {{ val | round(2) }}/10</li>{% endfor %}</ul><p><a href='YOUR_POWERBI_REPORT_URL'>→ Apri il Report Power BI</a></p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [0, 0],
+      "id": "send-email",
+      "name": "Invia Report via Gmail"
+    }
+  ],
+  "connections": {
+    "Trigger mensile (1° del mese ore 08:00)": { "main": [[{ "node": "Set Metadata periodo", "type": "main", "index": 0 }]] },
+    "Set Metadata periodo": { "main": [[{ "node": "Fetch KPI da API", "type": "main", "index": 0 }]] },
+    "Fetch KPI da API": { "main": [[{ "node": "Normalizza KPI (0-10)", "type": "main", "index": 0 }]] },
+    "Normalizza KPI (0-10)": {
+      "main": [[
+        { "node": "Salva in Google Sheets", "type": "main", "index": 0 },
+        { "node": "Push a Power BI Dataset", "type": "main", "index": 0 }
+      ]]
+    },
+    "Salva in Google Sheets": { "main": [[{ "node": "Invia Report via Gmail", "type": "main", "index": 0 }]] },
+    "Push a Power BI Dataset": { "main": [[{ "node": "Invia Report via Gmail", "type": "main", "index": 0 }]] }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "analisi-trasversale" }, { "name": "radar" }, { "name": "kpi" }]
+}

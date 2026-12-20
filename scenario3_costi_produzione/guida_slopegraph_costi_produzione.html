@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida Slopegraph — Costi Produzione Stabilimento A vs B</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--accent:#059669;--accent-bg:#05966922;--code-bg:#f8fafc;--ok-bg:#d1fae5;--ok-border:#059669;--warn-bg:#fef3c7;--warn-border:#d97706;--body-bg:#fff;--text:#1e293b;--text-muted:#64748b;--border:#e2e8f0;--dark:#064e3b;--dark-light:#05966918}
+  html{scroll-behavior:smooth}
+  body{font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;line-height:1.75;color:var(--text);background:var(--body-bg);max-width:960px;margin:0 auto;padding:0 32px 80px}
+  .cover{border-bottom:4px solid var(--accent);padding:48px 0 36px;margin-bottom:48px}
+  .cover-label{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;margin-bottom:16px}
+  .cover h1{font-size:2.1rem;font-weight:700;color:var(--dark);line-height:1.25;margin-bottom:12px}
+  .cover h1 span{color:var(--accent)}
+  .cover-meta{font-size:12px;color:var(--text-muted);font-style:italic}
+  .toc{background:var(--dark-light);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:48px}
+  .toc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px}
+  .toc ol{padding-left:20px} .toc li{margin-bottom:4px}
+  .toc a{color:var(--accent);text-decoration:none;font-size:13.5px}
+  h2{font-size:1.3rem;font-weight:700;color:var(--dark);margin:48px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--dark-light)}
+  h3{font-size:1rem;font-weight:700;color:var(--dark);margin:28px 0 12px}
+  p{margin-bottom:14px}
+  .callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:14px 18px;border-radius:0 6px 6px 0;margin:20px 0}
+  .callout-ok{border-left-color:var(--ok-border);background:var(--ok-bg)}
+  .callout-warn{border-left-color:var(--warn-border);background:var(--warn-bg)}
+  .callout strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--accent)}
+  .callout-ok strong{color:var(--ok-border)} .callout-warn strong{color:var(--warn-border)}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px 18px;overflow-x:auto;margin:16px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6}
+  code{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--code-bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:13.5px}
+  th{background:var(--dark);color:#fff;padding:10px 14px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em}
+  td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .step-list{counter-reset:steps}
+  .step-list li{counter-increment:steps;list-style:none;padding:10px 0 10px 48px;position:relative;border-bottom:1px solid var(--border)}
+  .step-list li::before{content:counter(steps);position:absolute;left:0;width:32px;height:32px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+<div class="cover">
+  <span class="cover-label">Analisi Trasversale — Scenario 3</span>
+  <h1>Slopegraph: <span>Costi di Produzione</span><br>Stabilimento A vs B</h1>
+  <p class="cover-meta">Excel · Python (matplotlib) · DAX Power BI · n8n — Guida tecnica completa</p>
+</div>
+<div class="toc">
+  <h3>Indice</h3>
+  <ol><li><a href="#contesto">Contesto e obiettivo</a></li><li><a href="#dati">Struttura dati Excel</a></li><li><a href="#excel">Slopegraph in Excel</a></li><li><a href="#python">Slopegraph in Python</a></li><li><a href="#dax">Misure DAX (Power BI)</a></li><li><a href="#action">Matrice decisionale</a></li></ol>
+</div>
+
+<h2 id="contesto">1. Contesto e obiettivo</h2>
+<p>Lo scenario confronta il costo unitario di produzione (€/unità) per 10 linee di prodotto tra due stabilimenti: Stabilimento A (Milano) e Stabilimento B (Napoli). Lo slopegraph permette di identificare dove B è più efficiente di A e dove invece è un centro di costo critico.</p>
+<div class="callout"><strong>Perché lo slopegraph qui</strong>Il confronto tra due entità (stabilimenti) su molteplici categorie (linee) è il caso d'uso classico dello slopegraph. Il ranking relativo è visibile, e l'incrocio delle linee segnala cambio di vantaggio competitivo.</div>
+
+<h2 id="dati">2. Struttura dati Excel</h2>
+<table>
+  <tr><th>Foglio</th><th>Contenuto</th><th>Dipendenze</th></tr>
+  <tr><td>⚙ Configurazione</td><td>Soglia alert varianza (15%), target riduzione (8%), città</td><td>—</td></tr>
+  <tr><td>📊 Dati Costi</td><td>10 linee: costo unitario A, costo unitario B, volumi produzione</td><td>—</td></tr>
+  <tr><td>📈 Analisi Varianza</td><td>Delta %, segnale automatico (🔴/🟢/⚪), azione suggerita</td><td>Dati Costi + Configurazione</td></tr>
+  <tr><td>🎯 KPI Stabilimenti</td><td>Medie, costi totali ponderati, n. linee per segnale</td><td>Analisi Varianza</td></tr>
+  <tr><td>📉 Slopegraph (dati)</td><td>Tabella pulita per grafico</td><td>Analisi Varianza</td></tr>
+</table>
+
+<h2 id="excel">3. Slopegraph in Excel</h2>
+<ol class="step-list">
+  <li>Seleziona <strong>A2:C12</strong> nel foglio <em>📉 Slopegraph (dati)</em>.</li>
+  <li>Inserisci → Grafico a linee con marcatori. Le due serie saranno Stab. A e Stab. B.</li>
+  <li>Clicca sull'area del grafico → <em>Seleziona dati</em>: imposta le etichette asse X come nomi delle linee prodotto.</li>
+  <li>Formatta: rimuovi griglia Y, aggiungi etichette dati su entrambe le serie, posiziona A a sinistra e B a destra.</li>
+  <li>Colora le linee usando la colonna Segnale: 🔴 = linea rossa spessa, 🟢 = verde, ⚪ = grigio sottile.</li>
+</ol>
+
+<h2 id="python">4. Slopegraph in Python</h2>
+<pre>import matplotlib.pyplot as plt
+import pandas as pd
+
+df = pd.read_excel(
+    "slopegraph_costi_produzione.xlsx",
+    sheet_name="📉 Slopegraph (dati)",
+    usecols="A:C", skiprows=1, nrows=10
+)
+df.columns = ["Linea", "Costo_A", "Costo_B"]
+df["delta_pct"] = (df["Costo_B"] - df["Costo_A"]) / df["Costo_A"]
+
+def color(d):
+    if d > 0.15: return "#ef4444"     # B molto più caro
+    elif d < -0.15: return "#059669"  # B molto più efficiente
+    else: return "#94a3b8"            # parità
+
+fig, ax = plt.subplots(figsize=(7, 9))
+ax.set_xlim(-0.5, 1.5)
+for _, row in df.iterrows():
+    c = color(row["delta_pct"])
+    ax.plot([0, 1], [row["Costo_A"], row["Costo_B"]],
+            color=c, linewidth=1.8, marker="o", markersize=6)
+    ax.text(-0.06, row["Costo_A"],
+            f"{row['Linea'][:12]}  €{row['Costo_A']:.2f}",
+            ha="right", va="center", fontsize=8.5, color=c)
+    ax.text(1.06, row["Costo_B"],
+            f"€{row['Costo_B']:.2f}  ({row['delta_pct']:+.1%})",
+            ha="left", va="center", fontsize=8.5, color=c)
+ax.set_xticks([0, 1])
+ax.set_xticklabels(["Stabilimento A
+Milano", "Stabilimento B
+Napoli"],
+                   fontsize=11, fontweight="bold")
+ax.yaxis.set_visible(False)
+for s in ax.spines.values(): s.set_visible(False)
+ax.axvline(0, color="#cbd5e1", lw=1); ax.axvline(1, color="#cbd5e1", lw=1)
+plt.title("Costo Unitario per Linea Prodotto\nStabilimento A vs Stabilimento B",
+          fontsize=13, fontweight="bold", pad=20)
+plt.tight_layout()
+plt.savefig("slopegraph_costi_produzione.png", dpi=180, bbox_inches="tight")
+</pre>
+
+<h2 id="dax">5. Misure DAX (Power BI)</h2>
+<pre>// Costo medio Stabilimento A
+Cost_Plant_A =
+CALCULATE(
+    AVERAGE(Production[CostoUnitario]),
+    Production[Stabilimento] = "A"
+)
+
+// Costo medio Stabilimento B
+Cost_Plant_B =
+CALCULATE(
+    AVERAGE(Production[CostoUnitario]),
+    Production[Stabilimento] = "B"
+)
+
+// Varianza percentuale
+Cost_Variance_Pct =
+DIVIDE([Cost_Plant_B] - [Cost_Plant_A], [Cost_Plant_A], 0)
+
+// Segnale automatico
+Cost_Signal =
+SWITCH(
+    TRUE(),
+    [Cost_Variance_Pct] > 0.15, "🔴 B più caro — Audit",
+    [Cost_Variance_Pct] < -0.15, "🟢 B più efficiente — Trasferisci know-how",
+    "⚪ In linea"
+)
+</pre>
+
+<h2 id="action">6. Matrice decisionale</h2>
+<table>
+  <tr><th>Δ% Costo (B vs A)</th><th>Interpretazione</th><th>Azione operativa</th></tr>
+  <tr><td>&gt; +15%</td><td>Stabilimento B significativamente meno efficiente</td><td>Audit processo, confronto SOP, eventuale consolidamento linea in A</td></tr>
+  <tr><td>Da +5% a +15%</td><td>Leggero svantaggio B — monitorare</td><td>Piano di efficienza 6 mesi con KPI intermedi</td></tr>
+  <tr><td>Da -5% a +5%</td><td>Parità operativa</td><td>Mantenere, ottimizzare per volume</td></tr>
+  <tr><td>&lt; -15%</td><td>B è significativamente più efficiente</td><td>Trasferire know-how a A, aumentare quota produzione in B</td></tr>
+</table>
+<div class="callout callout-ok"><strong>Insight scenario 3</strong>Giacche Invernali (+17.3%) e Cappotti Donna (+12.2%) mostrano costi B criticamente più alti. Jeans Standard e Intimo Sport mostrano invece B più efficiente: candidati al trasferimento di know-how verso lo stabilimento di Milano.</div>
+
+</body>
+</html>

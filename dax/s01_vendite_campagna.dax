@@ -1,0 +1,39 @@
+// Misure DAX dello scenario 1, estratte dalla guida HTML della cartella scenario1_vendite_campagna.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+// ── Vendite Pre-Campagna
+Sales_Pre =
+CALCULATE(
+    SUM(Sales[Fatturato]),
+    Sales[Periodo] = "Pre-Campagna"
+)
+
+// ── Vendite Post-Campagna
+Sales_Post =
+CALCULATE(
+    SUM(Sales[Fatturato]),
+    Sales[Periodo] = "Post-Campagna"
+)
+
+// ── Variazione percentuale
+Sales_Delta_Pct =
+VAR Diff = [Sales_Post] - [Sales_Pre]
+RETURN
+    DIVIDE(Diff, [Sales_Pre], 0)
+
+// ── Classificazione automatica
+Sales_Class =
+SWITCH(
+    TRUE(),
+    [Sales_Delta_Pct] > 0.20, "Crescita Forte",
+    [Sales_Delta_Pct] > 0.10, "Crescita Moderata",
+    [Sales_Delta_Pct] >= 0,   "Stabile",
+    "Calo"
+)
+
+// ── ROI campagna
+ROI_Campagna =
+VAR Budget = 85000
+VAR Incremento = [Sales_Post] - [Sales_Pre]
+RETURN
+    DIVIDE(Incremento - Budget, Budget, 0)

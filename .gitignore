@@ -1,0 +1,27 @@
+# Ambiente virtuale e cache di Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# File temporanei di Excel e di sistema
+~$*.xlsx
+.~lock.*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Credenziali: nessun file di questo tipo deve entrare nel repository
+.env
+.env.*
+*.key
+credentials.json
+token.json
+
+# Editor
+.vscode/
+.idea/
+
+# Materiale di terzi o di provenienza non verificata: resta solo in locale
+grafico_ragnatela/Grafico a ragnatela.pdf

@@ -1,0 +1,24 @@
+// Misure DAX dello scenario 4, estratte dalla guida HTML della cartella scenario4_conversione_ecommerce.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+CR_Desktop =
+CALCULATE(
+    DIVIDE(SUM(WebData[Transactions]), SUM(WebData[Sessions])),
+    WebData[Device] = "Desktop"
+)
+
+CR_Mobile =
+CALCULATE(
+    DIVIDE(SUM(WebData[Transactions]), SUM(WebData[Sessions])),
+    WebData[Device] = "Mobile"
+)
+
+CR_Gap_bps = ([CR_Desktop] - [CR_Mobile]) * 10000
+
+Mobile_Gap_Priority =
+SWITCH(
+    TRUE(),
+    [CR_Gap_bps] > 150, "🔴 Alta — UX audit urgente",
+    [CR_Gap_bps] > 80,  "🟡 Media — A/B test mobile",
+    "🟢 Bassa — Monitoraggio"
+)

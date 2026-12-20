@@ -1,0 +1,16 @@
+// Misure DAX dello scenario 8. Stato: NON provate in Power BI.
+// Tabella ipotizzata: Notizie[settimana], Notizie[societa], Notizie[tono] (da -100 a +100, calcolato in Python).
+
+Tono_Settimana_1 = CALCULATE(AVERAGE(Notizie[tono]), Notizie[settimana] = "Settimana 1")
+
+Tono_Settimana_2 = CALCULATE(AVERAGE(Notizie[tono]), Notizie[settimana] = "Settimana 2")
+
+Variazione_Tono = [Tono_Settimana_2] - [Tono_Settimana_1]
+
+Classe_Tono =
+SWITCH(
+    TRUE(),
+    [Variazione_Tono] >= 15, "Migliorato",
+    [Variazione_Tono] <= -15, "Peggiorato",
+    "Stabile"
+)

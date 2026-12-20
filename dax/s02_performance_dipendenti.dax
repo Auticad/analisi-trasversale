@@ -1,0 +1,36 @@
+// Misure DAX dello scenario 2, estratte dalla guida HTML della cartella scenario2_performance_dipendenti.
+// Stato: NON provate in Power BI. Nomi di tabelle e colonne sono quelli ipotizzati nella guida.
+
+// ── Delta performance individuale
+Performance_Change =
+    SUM(HR_Data[Q4_Score]) - SUM(HR_Data[Q1_Score])
+
+// ── Classificazione automatica
+Performance_Category =
+SWITCH(
+    TRUE(),
+    [Performance_Change] > 10, "Miglioramento Significativo",
+    [Performance_Change] > 5,  "Miglioramento",
+    [Performance_Change] -5, "Peggioramento",
+    "Stabile"
+)
+
+// ── Media per reparto (usa come slicer)
+Avg_Q1_Reparto =
+CALCULATE(
+    AVERAGE(HR_Data[Q1_Score]),
+    ALLEXCEPT(HR_Data, HR_Data[Reparto])
+)
+
+Avg_Q4_Reparto =
+CALCULATE(
+    AVERAGE(HR_Data[Q4_Score]),
+    ALLEXCEPT(HR_Data, HR_Data[Reparto])
+)
+
+// ── N. dipendenti migliorati nel reparto
+Count_Migliorati =
+CALCULATE(
+    COUNTROWS(HR_Data),
+    HR_Data[Q4_Score] > HR_Data[Q1_Score]
+)

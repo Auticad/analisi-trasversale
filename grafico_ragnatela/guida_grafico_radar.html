@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida al Grafico Radar — Spider/Web Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ─────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent:      #e6a817;
+    --accent-dim:  #c8900f;
+    --accent-bg:   #fff8e1;
+    --code-bg:     #fffdf0;
+    --ok-bg:       #e8f5e9;
+    --ok-border:   #2e7d32;
+    --warn-bg:     #fff8e1;
+    --warn-border: #e6a817;
+    --body-bg:     #ffffff;
+    --text:        #1a1a1a;
+    --text-muted:  #6a6a6a;
+    --border:      #e0e0e0;
+    --blue-dark:   #1f3864;
+    --blue-light:  #d6e4f7;
+
+    /* token colori */
+    --kw:  #b8860b;
+    --str: #2e7d32;
+    --num: #b85c00;
+    --var: #6a1b9a;
+    --cmt: #6a6a6a;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--text);
+    background: var(--body-bg);
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  /* ── COVER ────────────────────────────────────────── */
+  .cover {
+    border-bottom: 4px solid var(--accent);
+    padding: 48px 0 36px;
+    margin-bottom: 48px;
+  }
+  .cover-label {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    margin-bottom: 16px;
+  }
+  .cover h1 {
+    font-size: 2.1rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .cover h1 span { color: var(--accent); }
+  .cover-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* ── TOC ──────────────────────────────────────────── */
+  .toc {
+    background: var(--accent-bg);
+    border-left: 4px solid var(--accent);
+    padding: 20px 24px;
+    margin-bottom: 48px;
+  }
+  .toc-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent-dim);
+    margin-bottom: 12px;
+  }
+  .toc ol {
+    padding-left: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 32px;
+  }
+  .toc li { font-size: 13px; }
+  .toc a { color: var(--blue-dark); text-decoration: none; font-weight: 600; }
+  .toc a:hover { color: var(--accent); }
+
+  /* ── SEZIONI ─────────────────────────────────────── */
+  section { margin-bottom: 52px; }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 6px;
+    margin-bottom: 20px;
+    margin-top: 0;
+  }
+  h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--blue-dark);
+    margin: 24px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  h4 {
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    margin: 18px 0 8px;
+  }
+
+  p { margin-bottom: 14px; }
+  strong { font-weight: 700; color: var(--blue-dark); }
+  em { color: var(--text-muted); }
+
+  /* ── CALLOUT ─────────────────────────────────────── */
+  .callout {
+    padding: 14px 18px;
+    border-left: 4px solid;
+    margin: 20px 0;
+    font-size: 13.5px;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+  }
+  .callout-ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+  }
+  .callout-info {
+    background: var(--blue-light);
+    border-color: var(--blue-dark);
+  }
+  .callout strong { display: block; margin-bottom: 4px; font-size: 11px; letter-spacing:.08em; text-transform:uppercase; }
+  .callout-warn strong { color: var(--accent-dim); }
+  .callout-ok strong   { color: var(--ok-border); }
+  .callout-info strong { color: var(--blue-dark); }
+
+  /* ── CODICE ──────────────────────────────────────── */
+  pre {
+    background: var(--code-bg);
+    border-left: 3px solid var(--accent);
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+    margin: 16px 0 20px;
+    border-radius: 0 4px 4px 0;
+  }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: .88em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  /* token syntax */
+  .kw  { color: var(--kw);  font-weight: 700; }
+  .fn  { color: var(--kw);  font-weight: 700; }
+  .str { color: var(--str); }
+  .num { color: var(--num); }
+  .vr  { color: var(--var); font-style: italic; }
+  .cmt { color: var(--cmt); font-style: italic; }
+  .dax { color: var(--blue-dark); font-weight: 600; }
+
+  /* ── TABELLE ─────────────────────────────────────── */
+  .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    min-width: 480px;
+  }
+  thead th {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    letter-spacing: .04em;
+  }
+  tbody tr:nth-child(even) { background: var(--accent-bg); }
+  tbody tr:nth-child(odd)  { background: #fff; }
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .badge-green  { background: var(--ok-bg);   color: var(--ok-border); }
+  .badge-yellow { background: var(--warn-bg);  color: #a07000; }
+  .badge-blue   { background: var(--blue-light); color: var(--blue-dark); }
+
+  /* ── STEP LIST ───────────────────────────────────── */
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 16px 0; }
+  .steps li {
+    counter-increment: step;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+  }
+  .steps li::before {
+    content: counter(step);
+    min-width: 26px;
+    height: 26px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ── RADAR PREVIEW SVG ───────────────────────────── */
+  .radar-preview {
+    display: flex;
+    justify-content: center;
+    margin: 28px 0;
+  }
+  .radar-container {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    padding: 24px;
+    border-radius: 0 0 4px 4px;
+    text-align: center;
+  }
+  .radar-caption {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* ── WORKBOOK SHEET CARDS ────────────────────────── */
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 20px 0;
+  }
+  .sheet-card {
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    padding: 16px 18px;
+    border-radius: 0 0 4px 4px;
+    background: #fff;
+  }
+  .sheet-card .sheet-name {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--blue-dark);
+    background: var(--blue-light);
+    padding: 2px 7px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .sheet-card p { font-size: 12.5px; color: var(--text-muted); margin: 0; }
+
+  /* ── PRO/CONTRO ──────────────────────────────────── */
+  .pro-contro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .pro-box, .contro-box {
+    padding: 16px 18px;
+    border-radius: 4px;
+  }
+  .pro-box {
+    background: var(--ok-bg);
+    border-left: 4px solid var(--ok-border);
+  }
+  .contro-box {
+    background: #fff3f3;
+    border-left: 4px solid #c0392b;
+  }
+  .pro-box h4   { color: var(--ok-border); margin-top: 0; }
+  .contro-box h4 { color: #c0392b; margin-top: 0; }
+  .pro-box ul, .contro-box ul {
+    padding-left: 16px;
+    font-size: 13px;
+    margin: 0;
+  }
+  .pro-box li, .contro-box li { margin-bottom: 6px; }
+
+  /* ── OPINIONE FINALE ─────────────────────────────── */
+  .opinion {
+    background: var(--blue-dark);
+    color: #fff;
+    padding: 28px 32px;
+    border-radius: 4px;
+    margin-top: 20px;
+  }
+  .opinion h3 { color: var(--accent); margin-top: 0; }
+  .opinion h3::before { background: var(--accent); }
+  .opinion p { color: #d0d8e8; margin-bottom: 10px; }
+  .opinion strong { color: var(--accent); }
+
+  /* ── PRINT ───────────────────────────────────────── */
+  @media print {
+    body { padding: 0 20px; font-size: 12px; }
+    .toc ol { grid-template-columns: 1fr; }
+    pre { font-size: 10.5px; }
+    .pro-contro { grid-template-columns: 1fr; }
+    .sheet-grid { grid-template-columns: 1fr 1fr; }
+    h2 { page-break-before: auto; }
+    section { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══════════════════════════════════════════════════════════════ -->
+<header class="cover">
+  <div class="cover-label">Guida Tecnica</div>
+  <h1>Grafico <span>Radar</span><br>Spider / Web Chart</h1>
+  <p class="cover-meta">
+    Contesto: Valutazione competenze + Analisi SWOT &nbsp;|&nbsp;
+    5 assi &nbsp;|&nbsp; 3 serie &nbsp;|&nbsp;
+    Excel · Power BI · Python
+  </p>
+</header>
+
+<!-- ══ TOC ════════════════════════════════════════════════════════════════ -->
+<nav class="toc">
+  <div class="toc-title">Indice</div>
+  <ol>
+    <li><a href="#cos-e">Cos'è il grafico radar</a></li>
+    <li><a href="#workbook">Struttura del Workbook XLSX</a></li>
+    <li><a href="#dati">Lettura e modifica dei dati</a></li>
+    <li><a href="#excel">Costruzione in Excel</a></li>
+    <li><a href="#powerbi">Sezione Power BI</a></li>
+    <li><a href="#python">Script Python (matplotlib)</a></li>
+    <li><a href="#pro-contro">Pro e contro</a></li>
+    <li><a href="#opinione">Opinione finale</a></li>
+  </ol>
+</nav>
+
+<!-- ══ 1 — COS'È ══════════════════════════════════════════════════════════ -->
+<section id="cos-e">
+  <h2>1 — Cos'è il grafico radar</h2>
+
+  <p>
+    Il <strong>grafico radar</strong> (detto anche spider chart, web chart o star chart) è un tipo
+    di visualizzazione multivariata che rappresenta variabili quantitative su assi che irradiano
+    da un centro comune a intervalli angolari uguali. I valori di ogni serie vengono connessi
+    formando un poligono; l'area del poligono trasmette immediatamente un senso di "forza"
+    complessiva del profilo.
+  </p>
+
+  <!-- SVG Radar interattivo -->
+  <div class="radar-preview">
+    <div class="radar-container">
+      <svg viewBox="0 0 400 380" width="420" height="380" xmlns="http://www.w3.org/2000/svg"
+           aria-label="Esempio grafico radar con 3 candidati e 5 assi">
+        <defs>
+          <style>
+            .ax  { stroke:#ccc; stroke-width:1; fill:none; }
+            .ring{ stroke:#e0e0e0; stroke-width:.8; fill:none; }
+            .lbl { font-family:'IBM Plex Sans',sans-serif; font-size:11px; fill:#444; font-weight:600; }
+            .tic { font-family:'IBM Plex Mono',monospace; font-size:9px; fill:#aaa; }
+            .legf { font-family:'IBM Plex Sans',sans-serif; font-size:11px; }
+          </style>
+        </defs>
+
+        <!-- Centro -->
+        <g transform="translate(200,195)">
+
+          <!-- Griglie concentriche 2/4/6/8/10 -->
+          <!-- r per livello = livello/10 * 130 -->
+          <polygon class="ring" points="0,-26  24.7,-8  15.3,21  -15.3,21  -24.7,-8"/>
+          <polygon class="ring" points="0,-52  49.4,-16  30.5,42  -30.5,42  -49.4,-16"/>
+          <polygon class="ring" points="0,-78  74.1,-24  45.8,63  -45.8,63  -74.1,-24"/>
+          <polygon class="ring" points="0,-104  98.8,-32  61,84  -61,84   -98.8,-32"/>
+          <polygon class="ring" points="0,-130  123.5,-40 76.4,105 -76.4,105 -123.5,-40" stroke="#bbb"/>
+
+          <!-- Assi radiali — 5 direzioni, angolo iniziale -90° (top) -->
+          <!-- Asse 0: 270° → (0,-130) -->
+          <line class="ax" x1="0" y1="0" x2="0"      y2="-130"/>
+          <!-- Asse 1: 342° → (cos342,sin342)*130 = (123.5,-40) -->
+          <line class="ax" x1="0" y1="0" x2="123.5"  y2="-40"/>
+          <!-- Asse 2: 54°  → (76.4,105) -->
+          <line class="ax" x1="0" y1="0" x2="76.4"   y2="105"/>
+          <!-- Asse 3: 126° → (-76.4,105) -->
+          <line class="ax" x1="0" y1="0" x2="-76.4"  y2="105"/>
+          <!-- Asse 4: 198° → (-123.5,-40) -->
+          <line class="ax" x1="0" y1="0" x2="-123.5" y2="-40"/>
+
+          <!-- Etichette assi -->
+          <text class="lbl" x="0"     y="-138"  text-anchor="middle">Comp. Tecniche</text>
+          <text class="lbl" x="130"   y="-43"   text-anchor="start">Leadership</text>
+          <text class="lbl" x="82"    y="120"   text-anchor="middle">Comunicazione</text>
+          <text class="lbl" x="-82"   y="120"   text-anchor="middle">Problem Solving</text>
+          <text class="lbl" x="-132"  y="-43"   text-anchor="end">Adattabilità</text>
+
+          <!-- Tick valori sull'asse 0 -->
+          <text class="tic" x="5" y="-26"  text-anchor="start">2</text>
+          <text class="tic" x="5" y="-52"  text-anchor="start">4</text>
+          <text class="tic" x="5" y="-78"  text-anchor="start">6</text>
+          <text class="tic" x="5" y="-104" text-anchor="start">8</text>
+          <text class="tic" x="5" y="-130" text-anchor="start">10</text>
+
+          <!--
+            Candidato A: [8,6,7,9,5]
+            scala: valore/10 * 130
+            A0=104, A1=78, A2=91, A3=117, A4=65
+            punti:
+              Asse0 (270°): (0,-104)
+              Asse1 (342°): (78/130)*123.5=74.1, (78/130)*-40=-24 → (74.1,-24)
+              Asse2 (54°):  (91/130)*76.4=53.5, (91/130)*105=73.5 → (53.5,73.5)  
+              Asse3 (126°): (117/130)*-76.4=-68.7, (117/130)*105=94.5 → (-68.7,94.5)
+              Asse4 (198°): (65/130)*-123.5=-61.75, (65/130)*-40=-20 → (-61.75,-20)
+          -->
+          <polygon
+            points="0,-104  74.1,-24  53.5,73.5  -68.7,94.5  -61.75,-20"
+            fill="#4472C4" fill-opacity=".18" stroke="#4472C4" stroke-width="2"/>
+
+          <!--
+            Candidato B: [6,8,9,6,7]
+            B0=78, B1=104, B2=117, B3=78, B4=91
+              Asse0: (0,-78)
+              Asse1: (104/130)*123.5=98.8, (104/130)*-40=-32 → (98.8,-32)
+              Asse2: (117/130)*76.4=68.7, (117/130)*105=94.5 → (68.7,94.5)
+              Asse3: (78/130)*-76.4=-45.8, (78/130)*105=63 → (-45.8,63)
+              Asse4: (91/130)*-123.5=-87.8, (91/130)*-40=-28 → (-87.8,-28)
+          -->
+          <polygon
+            points="0,-78  98.8,-32  68.7,94.5  -45.8,63  -87.8,-28"
+            fill="#ED7D31" fill-opacity=".18" stroke="#ED7D31" stroke-width="2"/>
+
+          <!--
+            Candidato C: [7,7,5,8,9]
+            C0=91, C1=91, C2=65, C3=104, C4=117
+              Asse0: (0,-91)
+              Asse1: (91/130)*123.5=86.5, (91/130)*-40=-28 → (86.5,-28)
+              Asse2: (65/130)*76.4=38.2, (65/130)*105=52.5 → (38.2,52.5)
+              Asse3: (104/130)*-76.4=-61, (104/130)*105=84 → (-61,84)
+              Asse4: (117/130)*-123.5=-111, (117/130)*-40=-36 → (-111,-36)
+          -->
+          <polygon
+            points="0,-91  86.5,-28  38.2,52.5  -61,84  -111,-36"
+            fill="#A9D18E" fill-opacity=".22" stroke="#70AD47" stroke-width="2"/>
+
+        </g>
+
+        <!-- Legenda -->
+        <rect x="20" y="340" width="12" height="12" rx="2" fill="#4472C4" fill-opacity=".7"/>
+        <text class="legf" x="38" y="351" fill="#333">Candidato A</text>
+        <rect x="140" y="340" width="12" height="12" rx="2" fill="#ED7D31" fill-opacity=".7"/>
+        <text class="legf" x="158" y="351" fill="#333">Candidato B</text>
+        <rect x="260" y="340" width="12" height="12" rx="2" fill="#70AD47" fill-opacity=".7"/>
+        <text class="legf" x="278" y="351" fill="#333">Candidato C</text>
+      </svg>
+      <div class="radar-caption">Radar — Valutazione Candidati (scala 0–10). Renderizzato via SVG inline.</div>
+    </div>
+  </div>
+
+  <p>
+    È particolarmente efficace per:
+  </p>
+  <ul style="padding-left:20px; margin-bottom:14px;">
+    <li style="margin-bottom:6px;">Confrontare profili multidimensionali (candidati, prodotti, team)</li>
+    <li style="margin-bottom:6px;">Identificare visivamente aree di forza e debolezza</li>
+    <li style="margin-bottom:6px;">Comunicare a un pubblico non tecnico in modo immediato</li>
+    <li style="margin-bottom:6px;">Integrare un'analisi SWOT con dati quantitativi</li>
+  </ul>
+</section>
+
+<!-- ══ 2 — WORKBOOK ════════════════════════════════════════════════════════ -->
+<section id="workbook">
+  <h2>2 — Struttura del Workbook XLSX</h2>
+
+  <p>Il file <code>radar_chart_workbook.xlsx</code> contiene 6 fogli con funzioni distinte.</p>
+
+  <div class="sheet-grid">
+    <div class="sheet-card">
+      <div class="sheet-name">Istruzioni</div>
+      <p>Mappa di navigazione del workbook. Punto di partenza consigliato.</p>
+    </div>
+    <div class="sheet-card">
+      <div class="sheet-name">Dati_Radar</div>
+      <p>Matrice principale: 3 candidati × 5 assi, scala 1–10. Formula AVERAGE automatica.</p>
+    </div>
+    <div class="sheet-card">
+      <div class="sheet-name">Pesi_Ponderati</div>
+      <p>Peso % per asse + score finale ponderato. La somma pesi deve essere sempre 100%.</p>
+    </div>
+    <div class="sheet-card">
+      <div class="sheet-name">SWOT_Integrata</div>
+      <p>Analisi SWOT testuale (4 quadranti × 3 candidati) con wrap-text.</p>
+    </div>
+    <div class="sheet-card">
+      <div class="sheet-name">PowerBI_LongFormat</div>
+      <p>Tabella flat tidy (Candidato | Asse | Valore | Peso) pronta per import in Power BI.</p>
+    </div>
+    <div class="sheet-card">
+      <div class="sheet-name">Grafico_Radar</div>
+      <p>Radar chart embedded (filled). Visibile aprendo il file in Excel Desktop.</p>
+    </div>
+  </div>
+
+  <div class="callout callout-ok">
+    <strong>Convenzione colori</strong>
+    Celle con sfondo bianco = valori modificabili liberamente. Celle con sfondo giallo chiaro = formule calcolate automaticamente: non sovrascrivere.
+  </div>
+</section>
+
+<!-- ══ 3 — DATI ════════════════════════════════════════════════════════════ -->
+<section id="dati">
+  <h2>3 — Lettura e modifica dei dati</h2>
+
+  <h3>3.1 — Foglio Dati_Radar</h3>
+  <p>
+    La matrice principale contiene i punteggi grezzi (scala 1–10) assegnati a ciascun candidato per ogni asse di valutazione.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Asse / Competenza</th>
+          <th>Candidato A</th>
+          <th>Candidato B</th>
+          <th>Candidato C</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Competenze Tecniche</td><td>8</td><td>6</td><td>7</td></tr>
+        <tr><td>Leadership</td><td>6</td><td>8</td><td>7</td></tr>
+        <tr><td>Comunicazione</td><td>7</td><td>9</td><td>5</td></tr>
+        <tr><td>Problem Solving</td><td>9</td><td>6</td><td>8</td></tr>
+        <tr><td>Adattabilità</td><td>5</td><td>7</td><td>9</td></tr>
+        <tr style="font-weight:700; background:#fff8e1;">
+          <td>Media</td><td>7.0</td><td>7.2</td><td>7.2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>
+    Per adattare il workbook al tuo contesto: sostituisci i nomi degli assi in colonna A e i valori nelle celle colorate.
+    Il grafico si aggiorna automaticamente.
+  </p>
+
+  <h3>3.2 — Foglio Pesi_Ponderati</h3>
+  <p>
+    I pesi preimpostati riflettono una priorità tipica in contesto di selezione tecnica.
+    La colonna B è l'unica che dovresti modificare; la somma <strong>deve restare 100%</strong>.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Asse</th><th>Peso</th><th>Candidato A</th><th>Candidato B</th><th>Candidato C</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Competenze Tecniche</td><td>30%</td><td>2.40</td><td>1.80</td><td>2.10</td></tr>
+        <tr><td>Leadership</td><td>25%</td><td>1.50</td><td>2.00</td><td>1.75</td></tr>
+        <tr><td>Comunicazione</td><td>20%</td><td>1.40</td><td>1.80</td><td>1.00</td></tr>
+        <tr><td>Problem Solving</td><td>15%</td><td>1.35</td><td>0.90</td><td>1.20</td></tr>
+        <tr><td>Adattabilità</td><td>10%</td><td>0.50</td><td>0.70</td><td>0.90</td></tr>
+        <tr style="font-weight:700; background:#fff8e1;">
+          <td>Score Totale</td><td>100%</td><td>7.15</td><td>7.20</td><td>6.95</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.3 — Foglio SWOT_Integrata</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Dimensione</th><th>Candidato A</th><th>Candidato B</th><th>Candidato C</th></tr>
+      </thead>
+      <tbody>
+        <tr style="background:#e8f5e9">
+          <td><strong>Punti di forza</strong></td>
+          <td>Alta competenza tecnica e problem solving eccellente</td>
+          <td>Forti doti comunicative e leadership riconosciuta</td>
+          <td>Elevata adattabilità e ottimo problem solving</td>
+        </tr>
+        <tr style="background:#fff3f3">
+          <td><strong>Punti di debolezza</strong></td>
+          <td>Bassa adattabilità in contesti ad alta variabilità</td>
+          <td>Competenze tecniche nella media, gap su tool avanzati</td>
+          <td>Comunicazione da sviluppare; gap su leadership formale</td>
+        </tr>
+        <tr style="background:#d6e4f7">
+          <td><strong>Opportunità</strong></td>
+          <td>Ruoli tecnici specialistici, R&amp;D, engineering</td>
+          <td>Team lead, project management, ruoli ibridi</td>
+          <td>Startup, ambienti agili, ruoli cross-funzionali</td>
+        </tr>
+        <tr style="background:#fff8e1">
+          <td><strong>Rischi / Minacce</strong></td>
+          <td>Rigidità operativa in ambienti agili</td>
+          <td>Dipendenza dal consenso, rallentamento decisionale</td>
+          <td>Dispersività se privo di struttura chiara</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══ 4 — EXCEL ═══════════════════════════════════════════════════════════ -->
+<section id="excel">
+  <h2>4 — Costruzione del Radar in Excel</h2>
+
+  <p>
+    Il file XLSX include già un grafico radar nel foglio <code>Grafico_Radar</code>. La procedura seguente serve per crearne uno da zero o per personalizzarlo.
+  </p>
+
+  <h3>Procedura passo per passo</h3>
+  <ol class="steps">
+    <li>Seleziona l'intervallo <code>A3:D8</code> nel foglio <code>Dati_Radar</code> (include intestazioni e valori).</li>
+    <li>Vai su <strong>Inserisci → Grafici → Altro → Grafico a radar</strong>.</li>
+    <li>Scegli la variante <strong>"Radar con riempimento"</strong> (Filled Radar) per massima leggibilità comparativa.</li>
+    <li>Nel riquadro <strong>Progettazione grafico</strong>, clicca <em>Seleziona dati</em> e verifica che le etichette degli assi puntino a <code>A4:A8</code>.</li>
+    <li>Doppio clic sul titolo → inserisci <code>Radar — Valutazione Candidati</code>.</li>
+    <li>Clic destro su un asse → <strong>Formato asse</strong>: imposta minimo <code>0</code>, massimo <code>10</code>, unità principale <code>2</code>.</li>
+    <li>Posiziona la legenda in basso: clic sulla legenda → trascina.</li>
+    <li>Per i colori: doppio clic su una serie → <em>Riempimento e linea</em> → scegli colore e opacità riempimento (25–30% consigliato).</li>
+  </ol>
+
+  <div class="callout callout-warn">
+    <strong>Attenzione</strong>
+    La variante "Radar senza riempimento" (solo linee) è più adatta con più di 4 serie. Con 3 serie, il riempimento migliora la leggibilità senza creare confusione visiva.
+  </div>
+</section>
+
+<!-- ══ 5 — POWER BI ═══════════════════════════════════════════════════════ -->
+<section id="powerbi">
+  <h2>5 — Sezione Power BI</h2>
+
+  <p>
+    Power BI Desktop non include un visual radar nativo tra quelli standard. Esistono tre percorsi, in ordine crescente di complessità e controllo.
+  </p>
+
+  <!-- 5.1 -->
+  <h3>5.1 — Visual da AppSource (consigliato per uso rapido)</h3>
+
+  <ol class="steps">
+    <li>
+      Importa il foglio <code>PowerBI_LongFormat</code>:<br>
+      <code>Home → Recupera dati → Cartella di lavoro di Excel</code><br>
+      Seleziona solo il foglio <code>PowerBI_LongFormat</code> → <em>Carica</em>.
+    </li>
+    <li>
+      Nel riquadro Visualizzazioni → <strong>…</strong> (tre puntini) →
+      <em>Recupera altri oggetti visivi</em>.
+    </li>
+    <li>Cerca <strong>Radar Chart</strong> (publisher: Microsoft o MAQ Software) → <em>Aggiungi</em>.</li>
+    <li>
+      Trascina i campi nel visual:
+      <div class="table-wrap" style="margin-top:10px">
+        <table>
+          <thead><tr><th>Slot visual</th><th>Campo XLSX</th></tr></thead>
+          <tbody>
+            <tr><td>Category / Asse</td><td><code>Asse</code></td></tr>
+            <tr><td>Y Axis / Values</td><td><code>Valore</code></td></tr>
+            <tr><td>Legend / Colore</td><td><code>Candidato</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </li>
+    <li>Nel riquadro <strong>Formato</strong>: abilita <em>Data labels</em>, scala min <code>0</code>, max <code>10</code>.</li>
+  </ol>
+
+  <div class="callout callout-info">
+    <strong>Formato Long (Tidy)</strong>
+    Il foglio <code>PowerBI_LongFormat</code> usa il formato richiesto da Power BI: ogni riga rappresenta una singola osservazione (candidato × asse). Non usare il formato wide (la matrice di <code>Dati_Radar</code>) direttamente in Power BI senza prima effettuare l'unpivot in Power Query.
+  </div>
+
+  <!-- 5.2 -->
+  <h3>5.2 — Unpivot in Power Query (alternativa)</h3>
+  <p>
+    Se preferisci importare il foglio <code>Dati_Radar</code> e trasformarlo internamente a Power BI:
+  </p>
+  <ol class="steps">
+    <li>Importa il foglio <code>Dati_Radar</code> in Power Query.</li>
+    <li>Seleziona le colonne <code>Candidato A</code>, <code>Candidato B</code>, <code>Candidato C</code>.</li>
+    <li>Clic destro → <strong>Trasforma → Annulla pivot colonne selezionate</strong>.</li>
+    <li>Rinomina: colonna <code>Attributo</code> → <code>Candidato</code>, colonna <code>Valore</code> → <code>Valore</code>.</li>
+    <li>Elimina la riga "Media" se presente (riga con <code>Asse = null</code> o valore non intero).</li>
+    <li>Chiudi e applica → usa la tabella trasformata come sorgente per il radar visual.</li>
+  </ol>
+
+  <!-- 5.3 -->
+  <h3>5.3 — Measure DAX: Score Ponderato</h3>
+  <p>
+    Per calcolare lo score ponderato direttamente in DAX (senza affidarti alla colonna precalcolata nel foglio <code>Pesi_Ponderati</code>):
+  </p>
+  <pre><code><span class="dax">Score Ponderato</span> <span class="kw">=</span>
+<span class="fn">SUMX</span>(
+    PowerBI_LongFormat,
+    PowerBI_LongFormat[Valore] <span class="kw">*</span> PowerBI_LongFormat[Peso]
+)</code></pre>
+
+  <p>
+    Questa measure può essere usata in una <strong>card</strong> o in una <strong>tabella di ranking</strong>
+    affiancata al radar per mostrare il punteggio finale per candidato con un solo numero.
+  </p>
+
+  <h4>Slicer consigliati per il report</h4>
+  <ul style="padding-left:20px; font-size:13.5px;">
+    <li style="margin-bottom:6px;"><strong>Slicer Candidato</strong> → filtra il radar su uno o più soggetti</li>
+    <li style="margin-bottom:6px;"><strong>Slicer Asse</strong> → esclude assi non rilevanti per un confronto mirato</li>
+    <li style="margin-bottom:6px;"><strong>Card Score Ponderato</strong> → mostra il punteggio ponderato per il candidato selezionato</li>
+  </ul>
+</section>
+
+<!-- ══ 6 — PYTHON ══════════════════════════════════════════════════════════ -->
+<section id="python">
+  <h2>6 — Script Python (matplotlib)</h2>
+
+  <p>
+    Questo script genera il radar con matplotlib. È compatibile con il <strong>visual Python di Power BI Desktop</strong>
+    (richiede Python abilitato in <code>File → Opzioni → Scripting Python</code>).
+    In Power BI, il DataFrame <code>dataset</code> viene iniettato automaticamente con i campi selezionati nel visual.
+  </p>
+
+  <pre><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cmt"># In Power BI: 'dataset' è il DataFrame iniettato automaticamente.</span>
+<span class="cmt"># In locale: sostituisci con il DataFrame da file o dict.</span>
+<span class="vr">df</span> = dataset.copy()   <span class="cmt"># ← Power BI</span>
+<span class="cmt"># df = pd.DataFrame({...})  ← uso locale</span>
+
+<span class="vr">categorie</span> = <span class="vr">df</span>[<span class="str">'Asse'</span>].unique().tolist()
+<span class="vr">N</span> = <span class="fn">len</span>(<span class="vr">categorie</span>)
+<span class="vr">angoli</span> = np.linspace(<span class="num">0</span>, <span class="num">2</span> * np.pi, <span class="vr">N</span>, endpoint=<span class="kw">False</span>).tolist()
+<span class="vr">angoli</span> += <span class="vr">angoli</span>[:<span class="num">1</span>]   <span class="cmt"># chiude il poligono</span>
+
+<span class="vr">fig</span>, <span class="vr">ax</span> = plt.subplots(figsize=(<span class="num">6</span>, <span class="num">6</span>), subplot_kw=<span class="fn">dict</span>(polar=<span class="kw">True</span>))
+<span class="vr">fig</span>.patch.set_facecolor(<span class="str">'#FFFFFF'</span>)
+<span class="vr">ax</span>.set_facecolor(<span class="str">'#FFFDF0'</span>)
+
+<span class="vr">colori</span> = [<span class="str">'#4472C4'</span>, <span class="str">'#ED7D31'</span>, <span class="str">'#A9D18E'</span>]
+
+<span class="kw">for</span> <span class="vr">idx</span>, (<span class="vr">candidato</span>, <span class="vr">gruppo</span>) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="vr">df</span>.groupby(<span class="str">'Candidato'</span>)):
+    <span class="vr">valori</span> = <span class="vr">gruppo</span>.set_index(<span class="str">'Asse'</span>).reindex(<span class="vr">categorie</span>)[<span class="str">'Valore'</span>].tolist()
+    <span class="vr">valori</span> += <span class="vr">valori</span>[:<span class="num">1</span>]
+    <span class="vr">ax</span>.plot(<span class="vr">angoli</span>, <span class="vr">valori</span>, <span class="str">'o-'</span>, linewidth=<span class="num">2</span>,
+            label=<span class="vr">candidato</span>, color=<span class="vr">colori</span>[<span class="vr">idx</span> % <span class="fn">len</span>(<span class="vr">colori</span>)])
+    <span class="vr">ax</span>.fill(<span class="vr">angoli</span>, <span class="vr">valori</span>, alpha=<span class="num">0.15</span>, color=<span class="vr">colori</span>[<span class="vr">idx</span> % <span class="fn">len</span>(<span class="vr">colori</span>)])
+
+<span class="vr">ax</span>.set_xticks(<span class="vr">angoli</span>[:<span class="num">-1</span>])
+<span class="vr">ax</span>.set_xticklabels(<span class="vr">categorie</span>, size=<span class="num">9</span>)
+<span class="vr">ax</span>.set_ylim(<span class="num">0</span>, <span class="num">10</span>)
+<span class="vr">ax</span>.set_yticks([<span class="num">2</span>, <span class="num">4</span>, <span class="num">6</span>, <span class="num">8</span>, <span class="num">10</span>])
+<span class="vr">ax</span>.set_yticklabels([<span class="str">'2'</span>,<span class="str">'4'</span>,<span class="str">'6'</span>,<span class="str">'8'</span>,<span class="str">'10'</span>], size=<span class="num">7</span>, color=<span class="str">'grey'</span>)
+<span class="vr">ax</span>.grid(color=<span class="str">'#CCCCCC'</span>, linestyle=<span class="str">'--'</span>, linewidth=<span class="num">0.5</span>)
+<span class="vr">ax</span>.set_title(<span class="str">'Radar — Valutazione Candidati'</span>, size=<span class="num">12</span>,
+             fontweight=<span class="str">'bold'</span>, pad=<span class="num">20</span>, color=<span class="str">'#1F3864'</span>)
+<span class="vr">ax</span>.legend(loc=<span class="str">'upper right'</span>, bbox_to_anchor=(<span class="num">1.3</span>, <span class="num">1.1</span>), fontsize=<span class="num">9</span>)
+
+plt.tight_layout()
+plt.show()</code></pre>
+
+  <div class="callout callout-ok">
+    <strong>Uso locale (standalone)</strong>
+    Sostituisci <code>dataset</code> con un <code>pd.DataFrame</code> costruito da dizionario o letto dal foglio <code>PowerBI_LongFormat</code> tramite <code>pd.read_excel('radar_chart_workbook.xlsx', sheet_name='PowerBI_LongFormat')</code>.
+  </div>
+</section>
+
+<!-- ══ 7 — PRO/CONTRO ══════════════════════════════════════════════════════ -->
+<section id="pro-contro">
+  <h2>7 — Pro e contro del grafico radar</h2>
+
+  <div class="pro-contro">
+    <div class="pro-box">
+      <h4>Pro</h4>
+      <ul>
+        <li><strong>Immediato</strong> per confronti multidimensionali: l'area del poligono trasmette forza complessiva a colpo d'occhio.</li>
+        <li><strong>Versatile</strong>: funziona per HR, product benchmarking, performance dashboard, analisi SWOT quantitativa.</li>
+        <li><strong>Comunicativo</strong> verso un pubblico non tecnico: nessuna curva di apprendimento.</li>
+        <li><strong>Scala bene</strong> con 5–8 assi omogenei.</li>
+      </ul>
+    </div>
+    <div class="contro-box">
+      <h4>Contro</h4>
+      <ul>
+        <li><strong>Dipendenza dall'ordine degli assi</strong>: lo stesso dataset con assi riordinati produce un'area percettivamente diversa.</li>
+        <li><strong>Sovrapposizioni</strong> con più di 3–4 serie: leggibilità degrada rapidamente.</li>
+        <li><strong>Non comparabile direttamente</strong> tra radar con scale diverse.</li>
+        <li><strong>Oltre 8 assi</strong>: le etichette diventano illeggibili senza rotazione custom.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <strong>Trappola frequente</strong>
+    L'area del poligono radar <em>non è una metrica assoluta</em>. Un candidato con valori uniformi moderati (es. tutti a 6) produce un'area maggiore di uno con valori alterni alti/bassi (es. 9,3,9,3,9) — anche se la media semplice può essere identica. Usa sempre il <strong>punteggio ponderato tabellare</strong> come riferimento decisionale primario.
+  </div>
+</section>
+
+<!-- ══ 8 — OPINIONE ═════════════════════════════════════════════════════════ -->
+<section id="opinione">
+  <h2>8 — Opinione finale</h2>
+
+  <div class="opinion">
+    <h3>Posizione motivata</h3>
+    <p>
+      Il grafico radar è uno strumento di <strong>comunicazione</strong>, non di <strong>decisione</strong>.
+      La sua forza è nella sintesi visiva immediata di profili multidimensionali; il suo limite strutturale è che
+      l'area percepita dipende dall'ordine degli assi — un bias geometrico noto e documentato in letteratura
+      di visualizzazione (Kolence &amp; Kiviat, 1973; Pinet, 2012).
+    </p>
+    <p>
+      Per un uso professionale — selezione candidati, benchmarking prodotti, performance review —
+      il radar va <strong>obbligatoriamente affiancato allo score ponderato tabellare</strong>.
+      Il foglio <code>Pesi_Ponderati</code> è il dato su cui basare le decisioni;
+      il radar è il visual per presentarle.
+    </p>
+    <p>
+      Tra le tre modalità di realizzazione, il <strong>visual Python in Power BI</strong>
+      è quello che offre il massimo controllo (colori, scala, layout, interattività con i filtri del report)
+      a costo di una configurazione iniziale leggermente più complessa rispetto all'AppSource visual.
+      Per report definitivi e destinati a stakeholder, è la scelta più robusta e manutenibile nel tempo.
+    </p>
+  </div>
+</section>
+
+</body>
+</html>

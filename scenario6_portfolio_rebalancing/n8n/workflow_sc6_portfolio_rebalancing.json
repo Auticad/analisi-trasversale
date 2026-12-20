@@ -1,0 +1,147 @@
+{
+  "id": "AT06Portafoglio0",
+  "name": "Scenario 6 — Portfolio Rebalancing & Risk AI",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [-1200, 0],
+      "id": "s6-1",
+      "name": "Trigger settimanale lunedì"
+    },
+    {
+      "parameters": {
+        "url": "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol={{$json.symbol}}&apikey=YOUR_ALPHAVANTAGE_KEY&outputsize=compact",
+        "method": "GET",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [-940, 0],
+      "id": "s6-2",
+      "name": "Fetch prezzi mercato"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Calcola pesi attuali del portafoglio\nconst items = $input.all();\n\n// Portafoglio simulato: in produzione leggi da Excel o DB\nconst portfolio = [\n  { AssetID: 'AAPL',  Quantity: 120, Sector: 'Tech' },\n  { AssetID: 'MSFT',  Quantity: 80,  Sector: 'Tech' },\n  { AssetID: 'GOOGL', Quantity: 25,  Sector: 'Tech' },\n  { AssetID: 'AMZN',  Quantity: 30,  Sector: 'Tech' },\n  { AssetID: 'BRK.B', Quantity: 200, Sector: 'Finance' },\n  { AssetID: 'JPM',   Quantity: 90,  Sector: 'Finance' },\n  { AssetID: 'JNJ',   Quantity: 110, Sector: 'Healthcare' },\n  { AssetID: 'BND',   Quantity: 300, Sector: 'Bond' },\n  { AssetID: 'GLD',   Quantity: 50,  Sector: 'Commodity' },\n  { AssetID: 'CASH',  Quantity: 1,   Sector: 'Cash' }\n];\n\n// Prezzi simulati (in produzione: dal nodo precedente)\nconst prices = { AAPL:185.2, MSFT:378.5, GOOGL:165.3, AMZN:183.4,\n                 'BRK.B':404.1, JPM:205.6, JNJ:147.8, BND:73.2, GLD:183.5, CASH:1.0 };\n\nconst enriched = portfolio.map(a => ({\n  ...a,\n  CurrentPrice: prices[a.AssetID] || 0,\n  CurrentValue: a.Quantity * (prices[a.AssetID] || 0)\n}));\n\nconst totalValue = enriched.reduce((s, a) => s + a.CurrentValue, 0);\n\nreturn enriched.map(a => ({ json: {\n  ...a,\n  CurrentWeight: a.CurrentValue / totalValue,\n  TotalPortfolioValue: totalValue\n}}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [-680, 0],
+      "id": "s6-3",
+      "name": "Calcola pesi attuali"
+    },
+    {
+      "parameters": {
+        "command": "python3 -c \"\nimport json, sys, numpy as np\nfrom scipy.stats import norm\n\n# Leggi pesi dal nodo precedente (in produzione: da stdin/file)\nportfolio = [\n  {'AssetID':'AAPL',  'CurrentWeight':0.284, 'TargetWeight':0.25,  'CurrentPrice':185.2},\n  {'AssetID':'MSFT',  'CurrentWeight':0.181, 'TargetWeight':0.20,  'CurrentPrice':378.5},\n  {'AssetID':'GOOGL', 'CurrentWeight':0.113, 'TargetWeight':0.12,  'CurrentPrice':165.3},\n  {'AssetID':'AMZN',  'CurrentWeight':0.097, 'TargetWeight':0.10,  'CurrentPrice':183.4},\n  {'AssetID':'BRK.B', 'CurrentWeight':0.082, 'TargetWeight':0.08,  'CurrentPrice':404.1},\n  {'AssetID':'JPM',   'CurrentWeight':0.074, 'TargetWeight':0.08,  'CurrentPrice':205.6},\n  {'AssetID':'JNJ',   'CurrentWeight':0.061, 'TargetWeight':0.07,  'CurrentPrice':147.8},\n  {'AssetID':'BND',   'CurrentWeight':0.059, 'TargetWeight':0.05,  'CurrentPrice':73.2},\n  {'AssetID':'GLD',   'CurrentWeight':0.032, 'TargetWeight':0.03,  'CurrentPrice':183.5},\n  {'AssetID':'CASH',  'CurrentWeight':0.017, 'TargetWeight':0.02,  'CurrentPrice':1.0},\n]\n\nthreshold = 0.05\ntotal = 100000  # valore portafoglio esempio\n\nrecommendations = []\nfor a in portfolio:\n  dev = a['CurrentWeight'] - a['TargetWeight']\n  action = 'Buy' if dev < -threshold else ('Sell' if dev > threshold else 'Hold')\n  qty = round(abs(dev) * total / a['CurrentPrice'], 2) if action != 'Hold' else 0\n  recommendations.append({'AssetID': a['AssetID'], 'Azione': action,\n                           'Deviazione_Pct': round(dev*100,2),\n                           'Quantita_Suggerita': qty,\n                           'Peso_Pre': round(a['CurrentWeight']*100,1),\n                           'Peso_Post': round(a['TargetWeight']*100,1)})\n\n# VaR parametrico 95%\nnp.random.seed(42)\nreturns = np.random.normal(0.0005, 0.012, 252)\nvar_95 = -(np.mean(returns) + norm.ppf(0.05) * np.std(returns))\ncvar_95 = -np.mean(returns[returns < -(np.mean(returns) + norm.ppf(0.05)*np.std(returns))])\n\nresult = {'recommendations': recommendations, 'VaR_95': round(var_95,4), 'CVaR_95': round(cvar_95,4)}\nprint(json.dumps(result))\n\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [-420, 0],
+      "id": "s6-4",
+      "name": "Analisi ML — VaR e raccomandazioni"
+    },
+    {
+      "parameters": {
+        "operation": "getRows",
+        "workbookId": "YOUR_WORKBOOK_ID",
+        "worksheetId": "⚙ Configurazione"
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2,
+      "position": [-160, 0],
+      "id": "s6-5",
+      "name": "Leggi parametri Excel"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true },
+          "conditions": [
+            {
+              "id": "rebalance-needed",
+              "leftValue": "={{ $json.recommendations.filter(r => r.Azione !== 'Hold').length }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [100, 0],
+      "id": "s6-6",
+      "name": "Ribilanciamento necessario?"
+    },
+    {
+      "parameters": {
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/YOUR_DATASET_ID/rows",
+        "method": "POST",
+        "authentication": "headerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { rows: $json.recommendations.map(r => ({ asset: r.AssetID, peso_pre: r.Peso_Pre, peso_post: r.Peso_Post, azione: r.Azione, var_95: $json.VaR_95, data: new Date().toISOString() })) } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [360, -80],
+      "id": "s6-7",
+      "name": "Push dati a Power BI"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL",
+        "subject": "⚠️ Ribilanciamento portafoglio richiesto — {{ new Date().toLocaleDateString('it-IT') }}",
+        "message": "=Buongiorno,\n\nIl sistema di monitoraggio ha rilevato che {{ $json.recommendations.filter(r => r.Azione !== 'Hold').length }} asset del portafoglio necessitano di ribilanciamento.\n\nRiepilogo:\n{{ $json.recommendations.filter(r => r.Azione !== 'Hold').map(r => `${r.Azione} ${r.AssetID}: ${r.Deviazione_Pct}% di deviazione dal target`).join('\\n') }}\n\nMetriche di rischio:\n- VaR (95%, 1 giorno): {{ ($json.VaR_95 * 100).toFixed(2) }}%\n- CVaR (95%, 1 giorno): {{ ($json.CVaR_95 * 100).toFixed(2) }}%\n\nVerifica la dashboard Power BI per i dettagli completi.\n\nNOTA: Queste sono raccomandazioni automatiche. Valutare prima di eseguire.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [360, 80],
+      "id": "s6-8",
+      "name": "Alert gestore portafoglio"
+    }
+  ],
+  "connections": {
+    "Trigger settimanale lunedì": {
+      "main": [[{ "node": "Fetch prezzi mercato", "type": "main", "index": 0 }]]
+    },
+    "Fetch prezzi mercato": {
+      "main": [[{ "node": "Calcola pesi attuali", "type": "main", "index": 0 }]]
+    },
+    "Calcola pesi attuali": {
+      "main": [[{ "node": "Analisi ML — VaR e raccomandazioni", "type": "main", "index": 0 }]]
+    },
+    "Analisi ML — VaR e raccomandazioni": {
+      "main": [[{ "node": "Leggi parametri Excel", "type": "main", "index": 0 }]]
+    },
+    "Leggi parametri Excel": {
+      "main": [[{ "node": "Ribilanciamento necessario?", "type": "main", "index": 0 }]]
+    },
+    "Ribilanciamento necessario?": {
+      "main": [
+        [{ "node": "Push dati a Power BI", "type": "main", "index": 0 },
+         { "node": "Alert gestore portafoglio", "type": "main", "index": 0 }],
+        [{ "node": "Push dati a Power BI", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "instanceId": "scenario6-portfolio-rebalancing",
+    "templateCredsSetupCompleted": false
+  }
+}

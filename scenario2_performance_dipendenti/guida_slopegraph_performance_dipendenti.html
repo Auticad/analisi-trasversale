@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida Slopegraph — Performance Dipendenti Q1 vs Q4</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{--accent:#7c3aed;--accent-dim:#6d28d9;--accent-bg:#ede9fe;--code-bg:#faf5ff;--ok-bg:#d1fae5;--ok-border:#059669;--warn-bg:#fef3c7;--warn-border:#d97706;--body-bg:#fff;--text:#1e293b;--text-muted:#64748b;--border:#e2e8f0;--dark:#2d1b69;--dark-light:#ede9fe;--kw:#6d28d9;--str:#059669;--num:#c2410c;--cmt:#64748b}
+  html{scroll-behavior:smooth}
+  body{font-family:'IBM Plex Sans',sans-serif;font-size:14.5px;line-height:1.75;color:var(--text);background:var(--body-bg);max-width:960px;margin:0 auto;padding:0 32px 80px}
+  .cover{border-bottom:4px solid var(--accent);padding:48px 0 36px;margin-bottom:48px}
+  .cover-label{display:inline-block;background:var(--accent);color:#fff;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;margin-bottom:16px}
+  .cover h1{font-size:2.1rem;font-weight:700;color:var(--dark);line-height:1.25;margin-bottom:12px}
+  .cover h1 span{color:var(--accent)}
+  .cover-meta{font-size:12px;color:var(--text-muted);font-style:italic}
+  .toc{background:var(--dark-light);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-bottom:48px}
+  .toc h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);margin-bottom:10px}
+  .toc ol{padding-left:20px}
+  .toc li{margin-bottom:4px}
+  .toc a{color:var(--accent);text-decoration:none;font-size:13.5px}
+  h2{font-size:1.3rem;font-weight:700;color:var(--dark);margin:48px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--dark-light)}
+  h3{font-size:1rem;font-weight:700;color:var(--dark);margin:28px 0 12px}
+  p{margin-bottom:14px}
+  .callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:14px 18px;border-radius:0 6px 6px 0;margin:20px 0}
+  .callout-warn{border-left-color:var(--warn-border);background:var(--warn-bg)}
+  .callout-ok{border-left-color:var(--ok-border);background:var(--ok-bg)}
+  .callout strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;color:var(--accent-dim)}
+  .callout-warn strong{color:var(--warn-border)}
+  .callout-ok strong{color:var(--ok-border)}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:16px 18px;overflow-x:auto;margin:16px 0;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.6}
+  code{font-family:'IBM Plex Mono',monospace;font-size:12.5px;background:var(--code-bg);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+  .kw{color:var(--kw);font-weight:600}.str{color:var(--str)}.num{color:var(--num)}.cmt{color:var(--cmt);font-style:italic}.var{color:#2563eb}
+  table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:13.5px}
+  th{background:var(--dark);color:#fff;padding:10px 14px;text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em}
+  td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+  tr:nth-child(even) td{background:#f8fafc}
+  .step-list{counter-reset:steps}
+  .step-list li{counter-increment:steps;list-style:none;padding:10px 0 10px 48px;position:relative;border-bottom:1px solid var(--border)}
+  .step-list li::before{content:counter(steps);position:absolute;left:0;width:32px;height:32px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="cover-label">Analisi Trasversale — Scenario 2</span>
+  <h1>Slopegraph: <span>Performance Dipendenti</span><br>Q1 vs Q4</h1>
+  <p class="cover-meta">Excel · Python (matplotlib) · DAX Power BI · n8n — Guida tecnica completa</p>
+</div>
+
+<div class="toc">
+  <h3>Indice</h3>
+  <ol>
+    <li><a href="#contesto">Contesto e obiettivo HR</a></li>
+    <li><a href="#dati">Struttura dati Excel</a></li>
+    <li><a href="#excel">Slopegraph in Excel</a></li>
+    <li><a href="#python">Slopegraph in Python</a></li>
+    <li><a href="#dax">Misure DAX (Power BI)</a></li>
+    <li><a href="#cluster">Analisi per cluster</a></li>
+  </ol>
+</div>
+
+<h2 id="contesto">1. Contesto e obiettivo HR</h2>
+<p>La valutazione annuale delle performance genera due set di punteggi per ogni dipendente: inizio anno (Q1) e fine anno (Q4). Lo slopegraph permette di vedere a colpo d'occhio chi è migliorato, chi è peggiorato e chi ha mantenuto il livello — con la posizione relativa che rivela immediatamente il ranking del team.</p>
+<div class="callout">
+  <strong>Valore diagnostico</strong>
+  A differenza di un semplice ranking, lo slopegraph mostra il percorso. Un dipendente che parte da 55 e arriva a 70 ha avuto più crescita di uno che parte da 80 e arriva a 85. Questo è il dato che conta per le decisioni di sviluppo.
+</div>
+
+<h2 id="dati">2. Struttura dati Excel</h2>
+<table>
+  <tr><th>Foglio</th><th>Contenuto</th><th>Dipendenze</th></tr>
+  <tr><td>⚙ Configurazione</td><td>Soglie miglioramento (±5 pt), anno, scala max</td><td>—</td></tr>
+  <tr><td>📊 Dati HR</td><td>12 dipendenti: nome, reparto, Q1, Q4, anzianità, note</td><td>—</td></tr>
+  <tr><td>📈 Analisi Performance</td><td>Delta, classificazione IF-nidificata, azione suggerita</td><td>Dati HR + Configurazione</td></tr>
+  <tr><td>🎯 KPI Reparti</td><td>Media Q1/Q4, delta medio, n. migliorati per reparto</td><td>Analisi Performance</td></tr>
+  <tr><td>📉 Slopegraph (dati)</td><td>Tabella pulita nome + Q1 + Q4 + trend</td><td>Analisi Performance</td></tr>
+</table>
+<div class="callout callout-warn">
+  <strong>Attenzione ai nomi con emoji</strong>
+  I nomi dei fogli contengono emoji per leggibilità. Nelle formule AVERAGEIF e COUNTIF che puntano a questi fogli, usa sempre il nome esatto tra apici singoli: <code>'📈 Analisi Performance'!$B$4:$B$15</code>
+</div>
+
+<h2 id="excel">3. Slopegraph in Excel</h2>
+<ol class="step-list">
+  <li>Seleziona l'intervallo <strong>A2:C14</strong> nel foglio <em>📉 Slopegraph (dati)</em>.</li>
+  <li>Inserisci → Grafici consigliati → <strong>Tutte le tipologie → Linee con marcatori</strong>.</li>
+  <li>Clicca su <em>Seleziona dati</em>: assicurati che la serie "Q1" e la serie "Q4" siano entrambe presenti. L'asse X deve mostrare Q1 e Q4, non i nomi.</li>
+  <li>Elimina titolo asse Y, griglia, area di sfondo. Il grafico deve essere minimale.</li>
+  <li>Aggiungi etichette dati: sulla serie Q1 (sinistra) mostra il nome dipendente; sulla serie Q4 (destra) mostra il valore numerico.</li>
+  <li>Colora le linee manualmente: seleziona ogni serie di punti e assegna verde/rosso/grigio.</li>
+</ol>
+
+<h2 id="python">4. Slopegraph in Python</h2>
+<pre><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+df = pd.read_excel(
+    <span class="str">"slopegraph_performance_dipendenti.xlsx"</span>,
+    sheet_name=<span class="str">"📉 Slopegraph (dati)"</span>,
+    usecols=<span class="str">"A:C"</span>, skiprows=<span class="num">1</span>, nrows=<span class="num">12</span>
+)
+df.columns = [<span class="str">"Nome"</span>, <span class="str">"Q1"</span>, <span class="str">"Q4"</span>]
+df[<span class="str">"delta"</span>] = df[<span class="str">"Q4"</span>] - df[<span class="str">"Q1"</span>]
+df = df.sort_values(<span class="str">"Q4"</span>, ascending=<span class="num">False</span>)  <span class="cmt"># ordina per ranking finale</span>
+
+<span class="kw">def</span> <span class="var">color_for</span>(delta):
+    <span class="kw">if</span> delta > <span class="num">5</span>:  <span class="kw">return</span> <span class="str">"#059669"</span>
+    <span class="kw">elif</span> delta < <span class="num">-5</span>: <span class="kw">return</span> <span class="str">"#ef4444"</span>
+    <span class="kw">else</span>:           <span class="kw">return</span> <span class="str">"#94a3b8"</span>
+
+fig, ax = plt.subplots(figsize=(<span class="num">7</span>, <span class="num">10</span>))
+ax.set_xlim(<span class="num">-0.5</span>, <span class="num">1.5</span>)
+
+<span class="kw">for</span> _, row <span class="kw">in</span> df.iterrows():
+    c = color_for(row[<span class="str">"delta"</span>])
+    lw = <span class="num">2.2</span> <span class="kw">if</span> abs(row[<span class="str">"delta"</span>]) > <span class="num">10</span> <span class="kw">else</span> <span class="num">1.4</span>  <span class="cmt"># linea più spessa per forti variazioni</span>
+    ax.plot([<span class="num">0</span>, <span class="num">1</span>], [row[<span class="str">"Q1"</span>], row[<span class="str">"Q4"</span>]],
+            color=c, linewidth=lw, marker=<span class="str">"o"</span>, markersize=<span class="num">5</span>, zorder=<span class="num">3</span>)
+    ax.text(<span class="num">-0.06</span>, row[<span class="str">"Q1"</span>],
+            <span class="str">f"{row['Nome'].split()[0]}  {row['Q1']}"</span>,
+            ha=<span class="str">"right"</span>, va=<span class="str">"center"</span>, fontsize=<span class="num">9</span>, color=c)
+    delta_label = <span class="str">f"({row['delta']:+d})"</span>
+    ax.text(<span class="num">1.06</span>, row[<span class="str">"Q4"</span>],
+            <span class="str">f"{row['Q4']}  {delta_label}"</span>,
+            ha=<span class="str">"left"</span>, va=<span class="str">"center"</span>, fontsize=<span class="num">9</span>, color=c)
+
+ax.set_xticks([<span class="num">0</span>, <span class="num">1</span>])
+ax.set_xticklabels([<span class="str">"Q1 — Inizio Anno"</span>, <span class="str">"Q4 — Fine Anno"</span>],
+                   fontsize=<span class="num">11</span>, fontweight=<span class="str">"bold"</span>)
+ax.yaxis.set_visible(<span class="kw">False</span>)
+<span class="kw">for</span> s <span class="kw">in</span> ax.spines.values(): s.set_visible(<span class="kw">False</span>)
+ax.axvline(<span class="num">0</span>, color=<span class="str">"#cbd5e1"</span>, lw=<span class="num">1</span>)
+ax.axvline(<span class="num">1</span>, color=<span class="str">"#cbd5e1"</span>, lw=<span class="num">1</span>)
+plt.title(<span class="str">"Performance Dipendenti: Q1 → Q4 · 2025"</span>, fontsize=<span class="num">13</span>, fontweight=<span class="str">"bold"</span>, pad=<span class="num">20</span>)
+plt.tight_layout()
+plt.savefig(<span class="str">"slopegraph_performance.png"</span>, dpi=<span class="num">180</span>, bbox_inches=<span class="str">"tight"</span>)
+plt.show()
+</pre>
+
+<h2 id="dax">5. Misure DAX (Power BI)</h2>
+<pre><span class="cmt">// ── Delta performance individuale</span>
+Performance_Change =
+    SUM(HR_Data[Q4_Score]) - SUM(HR_Data[Q1_Score])
+
+<span class="cmt">// ── Classificazione automatica</span>
+Performance_Category =
+<span class="kw">SWITCH</span>(
+    <span class="kw">TRUE</span>(),
+    [Performance_Change] > <span class="num">10</span>, <span class="str">"Miglioramento Significativo"</span>,
+    [Performance_Change] > <span class="num">5</span>,  <span class="str">"Miglioramento"</span>,
+    [Performance_Change] < <span class="num">-5</span>, <span class="str">"Peggioramento"</span>,
+    <span class="str">"Stabile"</span>
+)
+
+<span class="cmt">// ── Media per reparto (usa come slicer)</span>
+Avg_Q1_Reparto =
+CALCULATE(
+    AVERAGE(HR_Data[Q1_Score]),
+    ALLEXCEPT(HR_Data, HR_Data[Reparto])
+)
+
+Avg_Q4_Reparto =
+CALCULATE(
+    AVERAGE(HR_Data[Q4_Score]),
+    ALLEXCEPT(HR_Data, HR_Data[Reparto])
+)
+
+<span class="cmt">// ── N. dipendenti migliorati nel reparto</span>
+Count_Migliorati =
+CALCULATE(
+    COUNTROWS(HR_Data),
+    HR_Data[Q4_Score] > HR_Data[Q1_Score]
+)
+</pre>
+
+<h2 id="cluster">6. Analisi per cluster</h2>
+<p>Per la comunicazione ai manager, raggruppa i dipendenti in quattro quadranti prima di mostrare il grafico:</p>
+<table>
+  <tr><th>Cluster</th><th>Criteri</th><th>Azione HR</th></tr>
+  <tr><td>Star Performer</td><td>Q4 &gt; 85 e delta &gt; +5</td><td>Piano retention, promozione</td></tr>
+  <tr><td>High Potential</td><td>Q4 &lt; 80 e delta &gt; +10</td><td>Accelerare sviluppo, formazione avanzata</td></tr>
+  <tr><td>Stable</td><td>delta tra -5 e +5</td><td>Monitoraggio standard, riconoscimento</td></tr>
+  <tr><td>At Risk</td><td>delta &lt; -5 o Q4 &lt; 60</td><td>Piano di miglioramento individuale (PIP) 90 giorni</td></tr>
+</table>
+<div class="callout callout-ok">
+  <strong>Insight scenario 2</strong>
+  Matteo Bruno (+19 pt) e Luca Esposito (+13 pt) mostrano la crescita maggiore pur partendo da posizioni basse. Andrea Marini (+8 pt, già alto) è candidato naturale per promozione. Chiara Romano (-6 pt) e Davide Ricci (-4 pt) richiedono colloquio individuale.
+</div>
+
+</body>
+</html>

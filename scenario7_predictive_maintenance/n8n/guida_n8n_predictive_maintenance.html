@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida n8n — IoT Predictive Maintenance</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --accent:#0891b2; --accent-bg:#cffafe; --ok:#059669; --ok-bg:#d1fae5; --warn:#d97706; --warn-bg:#fef3c7; --dark:#134e4a; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --code-bg:#f0fdff; }
+  body { font-family:'IBM Plex Sans',sans-serif; font-size:14.5px; line-height:1.75; color:var(--text); max-width:900px; margin:0 auto; padding:0 32px 80px; }
+  .cover { border-bottom:4px solid var(--accent); padding:48px 0 32px; margin-bottom:40px; }
+  .label { display:inline-block; background:var(--accent); color:#fff; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:3px 10px; margin-bottom:14px; }
+  h1 { font-size:2rem; font-weight:700; color:var(--dark); line-height:1.3; }
+  h1 span { color:var(--accent); }
+  h2 { font-size:1.2rem; font-weight:700; color:var(--dark); margin:44px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--accent-bg); }
+  h3 { font-size:.95rem; font-weight:700; color:var(--dark); margin:24px 0 10px; }
+  p { margin-bottom:12px; }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:6px; padding:14px 16px; overflow-x:auto; font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.6; margin:14px 0; }
+  code { font-family:'IBM Plex Mono',monospace; font-size:12px; background:var(--code-bg); padding:1px 5px; border-radius:3px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:13px; }
+  th { background:var(--dark); color:#fff; padding:9px 14px; text-align:left; font-size:11.5px; font-weight:600; }
+  td { padding:8px 14px; border-bottom:1px solid var(--border); }
+  tr:nth-child(even) td { background:#f8fafc; }
+  .callout { border-left:4px solid var(--accent); background:var(--accent-bg); padding:12px 16px; border-radius:0 6px 6px 0; margin:18px 0; }
+  .callout.warn { border-left-color:var(--warn); background:var(--warn-bg); }
+  .callout.ok { border-left-color:var(--ok); background:var(--ok-bg); }
+  .callout strong { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; color:var(--accent); }
+  .callout.warn strong { color:var(--warn); }
+  .callout.ok strong { color:var(--ok); }
+  ol.steps { counter-reset:s; padding:0; }
+  ol.steps li { counter-increment:s; list-style:none; padding:10px 0 10px 44px; position:relative; border-bottom:1px solid var(--border); }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; width:30px; height:30px; background:var(--accent); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="label">n8n — Scenario 7 · IoT</span>
+  <h1>Workflow: <span>Predictive Maintenance</span><br>&amp; Digital Twin Sync</h1>
+</div>
+
+<h2>Panoramica</h2>
+<p>Workflow event-driven: si attiva a ogni ricezione di dati telemetrici da sensori IoT. Il modello Python stima la probabilità di guasto e il RUL; se il rischio supera la soglia critica, genera automaticamente un ordine di lavoro nel CMMS e avvisa il team via email. Il Digital Twin in Power BI si aggiorna a ogni chiamata.</p>
+
+<h2>Prerequisiti</h2>
+<table>
+  <tr><th>Requisito</th><th>Note</th></tr>
+  <tr><td>n8n 1.x su Docker</td><td>Obbligatorio per Execute Command — usa: <code>docker run -it --rm -p 5678:5678 -v ~/.n8n:/home/node/.n8n n8nio/n8n</code></td></tr>
+  <tr><td>Sensori IoT con output HTTP</td><td>Il sensore (o il gateway IoT) deve fare POST JSON all'URL Webhook di n8n</td></tr>
+  <tr><td>Python 3.10+ con scikit-learn, joblib</td><td>Installato sul container n8n o sul server host</td></tr>
+  <tr><td>CMMS API</td><td>SAP PM, IBM Maximo, UpKeep, Fiix — qualsiasi sistema con REST API</td></tr>
+  <tr><td>Microsoft 365 OAuth</td><td>Per leggere le soglie dal file Excel su OneDrive</td></tr>
+  <tr><td>Gmail OAuth</td><td>Per gli alert al team manutenzione</td></tr>
+  <tr><td>Power BI Push Dataset</td><td>Colonne: machine_id, failure_prob, rul_days, status, temperatura, vibrazioni, pressione, timestamp</td></tr>
+</table>
+
+<h2>Configurazione passo-passo</h2>
+<ol class="steps">
+  <li><strong>Importa il workflow</strong>: n8n → New Workflow → Import from file → <code>workflow_sc7_predictive_maintenance.json</code></li>
+  <li><strong>Copia l'URL Webhook</strong>: apri il nodo "Ricezione telemetria IoT" → copia il Production URL → configuralo nei sensori IoT o nel gateway</li>
+  <li><strong>Test del Webhook</strong>: usa curl per simulare un dato: <code>curl -X POST &lt;WEBHOOK_URL&gt; -H "Content-Type: application/json" -d '{"machine_id":"CNC-01","temperatura":78,"vibrazioni":1.8,"pressione":6.5,"ore_funzionamento":1200}'</code></li>
+  <li><strong>Configura Excel</strong>: sostituisci <code>YOUR_WORKBOOK_ID</code> con l'ID del file su OneDrive</li>
+  <li><strong>Configura CMMS</strong>: sostituisci <code>YOUR_CMMS_API_URL</code> e <code>YOUR_CMMS_API_KEY</code></li>
+  <li><strong>Configura Gmail</strong>: sostituisci <code>YOUR_MAINTENANCE_EMAIL</code></li>
+  <li><strong>Configura Power BI</strong>: sostituisci <code>YOUR_DATASET_ID</code> e il Bearer Token</li>
+  <li><strong>Verifica Python</strong>: nel nodo Execute Command, controlla il percorso Python e le import</li>
+  <li><strong>Test manuale</strong>: Execute Workflow con payload di test</li>
+  <li><strong>Attiva</strong>: toggle "Active"</li>
+</ol>
+
+<h2>Formato payload atteso</h2>
+<pre>{
+  "machine_id": "CNC-01",
+  "machine_type": "CNC_Lathe",
+  "timestamp": "2026-06-06T14:30:00Z",
+  "temperatura": 74.3,
+  "vibrazioni": 1.47,
+  "pressione": 6.8,
+  "rumorosita": 68.2,
+  "ore_funzionamento": 1243
+}</pre>
+
+<h2>Formato ordine di lavoro CMMS</h2>
+<pre>{
+  "machine_id": "CNC-01",
+  "type": "Predictive",
+  "priority": "HIGH",
+  "description": "Manutenzione predittiva urgente - Failure probability: 83.2% - RUL: 10 giorni",
+  "created_by": "n8n-predictive-system",
+  "timestamp": "2026-06-06T14:30:12Z"
+}</pre>
+
+<h2>Gestione stato tra chiamate Webhook</h2>
+<p>Il Feature Engineering richiede dati storici (rolling window). In produzione ci sono due approcci:</p>
+<table>
+  <tr><th>Approccio</th><th>Implementazione</th><th>Pro/Contro</th></tr>
+  <tr><td>File cache</td><td>Script Python scrive/legge da <code>/tmp/cache_CNC-01.json</code></td><td>Semplice, ma non scalabile con molte macchine</td></tr>
+  <tr><td>Redis</td><td>Nodo n8n Redis → LPUSH → LRANGE per buffer circolante</td><td>Scalabile e performante, richiede Redis installato</td></tr>
+  <tr><td>InfluxDB</td><td>Nodo HTTP Request → InfluxDB → query Flux per aggregazioni</td><td>Ideale per serie temporali, più complesso da configurare</td></tr>
+</table>
+
+<h2>Troubleshooting</h2>
+<table>
+  <tr><th>Problema</th><th>Causa</th><th>Soluzione</th></tr>
+  <tr><td>Execute Command: ModuleNotFoundError</td><td>scikit-learn non installato nell'ambiente n8n</td><td><code>pip3 install scikit-learn joblib</code> sul server che ospita n8n</td></tr>
+  <tr><td>Webhook non risponde</td><td>n8n non esposto pubblicamente</td><td>Usa ngrok per test locali: <code>ngrok http 5678</code></td></tr>
+  <tr><td>CMMS API: 403 Forbidden</td><td>API key mancante o scaduta</td><td>Rinnova la chiave nel CMMS e aggiorna il nodo</td></tr>
+  <tr><td>Power BI: Token scaduto</td><td>Bearer Token valido solo 60 min</td><td>Usa Azure Service Principal con refresh automatico</td></tr>
+</table>
+
+<div class="callout ok">
+  <strong>Consiglio</strong>
+  Per ambienti di produzione, installa il modello Python pre-addestrato su dati reali di guasto del tuo impianto. Un modello addestrato su dati propri è significativamente più accurato dell'Isolation Forest generico incluso nel workflow.
+</div>
+
+<div class="callout warn">
+  <strong>Latenza</strong>
+  Il round-trip completo (Webhook → ML → CMMS → Gmail → Power BI) può richiedere 3-8 secondi. Se la latenza è critica per la sicurezza, considera un sistema di alerting dedicato (PagerDuty, OpsGenie) in parallelo a n8n.
+</div>
+
+</body>
+</html>

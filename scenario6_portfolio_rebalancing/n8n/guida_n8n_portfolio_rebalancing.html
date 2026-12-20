@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guida n8n — Portfolio Rebalancing & Risk AI</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --accent:#2563eb; --accent-bg:#dbeafe; --ok:#059669; --ok-bg:#d1fae5; --warn:#d97706; --warn-bg:#fef3c7; --dark:#1e3a5f; --text:#1e293b; --muted:#64748b; --border:#e2e8f0; --code-bg:#f0f9ff; }
+  body { font-family:'IBM Plex Sans',sans-serif; font-size:14.5px; line-height:1.75; color:var(--text); max-width:900px; margin:0 auto; padding:0 32px 80px; }
+  .cover { border-bottom:4px solid var(--accent); padding:48px 0 32px; margin-bottom:40px; }
+  .label { display:inline-block; background:var(--accent); color:#fff; font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:3px 10px; margin-bottom:14px; }
+  h1 { font-size:2rem; font-weight:700; color:var(--dark); line-height:1.3; }
+  h1 span { color:var(--accent); }
+  h2 { font-size:1.2rem; font-weight:700; color:var(--dark); margin:44px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--accent-bg); }
+  h3 { font-size:.95rem; font-weight:700; color:var(--dark); margin:24px 0 10px; }
+  p { margin-bottom:12px; }
+  pre { background:var(--code-bg); border:1px solid var(--border); border-radius:6px; padding:14px 16px; overflow-x:auto; font-family:'IBM Plex Mono',monospace; font-size:12px; line-height:1.6; margin:14px 0; }
+  code { font-family:'IBM Plex Mono',monospace; font-size:12px; background:var(--code-bg); padding:1px 5px; border-radius:3px; border:1px solid var(--border); }
+  table { width:100%; border-collapse:collapse; margin:14px 0 20px; font-size:13px; }
+  th { background:var(--dark); color:#fff; padding:9px 14px; text-align:left; font-size:11.5px; font-weight:600; }
+  td { padding:8px 14px; border-bottom:1px solid var(--border); }
+  tr:nth-child(even) td { background:#f8fafc; }
+  .callout { border-left:4px solid var(--accent); background:var(--accent-bg); padding:12px 16px; border-radius:0 6px 6px 0; margin:18px 0; }
+  .callout.warn { border-left-color:var(--warn); background:var(--warn-bg); }
+  .callout.ok { border-left-color:var(--ok); background:var(--ok-bg); }
+  .callout strong { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:4px; color:var(--accent); }
+  .callout.warn strong { color:var(--warn); }
+  .callout.ok strong { color:var(--ok); }
+  ol.steps { counter-reset:s; padding:0; }
+  ol.steps li { counter-increment:s; list-style:none; padding:10px 0 10px 44px; position:relative; border-bottom:1px solid var(--border); }
+  ol.steps li::before { content:counter(s); position:absolute; left:0; width:30px; height:30px; background:var(--accent); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <span class="label">n8n — Scenario 6 · Finanza</span>
+  <h1>Workflow: <span>Portfolio Rebalancing</span><br>&amp; Risk AI</h1>
+</div>
+
+<h2>Panoramica</h2>
+<p>Questo workflow scarica i prezzi di mercato ogni lunedì, calcola i pesi attuali del portafoglio, esegue uno script Python per il calcolo del VaR e le raccomandazioni di ribilanciamento, e invia un alert via email quando almeno un asset supera la soglia di deviazione.</p>
+
+<h2>Prerequisiti</h2>
+<table>
+  <tr><th>Requisito</th><th>Note</th></tr>
+  <tr><td>n8n 1.x</td><td>Docker: <code>docker run -it --rm -p 5678:5678 n8nio/n8n</code></td></tr>
+  <tr><td>Alpha Vantage API Key</td><td>Gratuita su alphavantage.co (max 25 req/giorno con piano free)</td></tr>
+  <tr><td>Microsoft 365 OAuth</td><td>Per leggere i parametri dal file Excel su OneDrive</td></tr>
+  <tr><td>Gmail OAuth</td><td>Per inviare gli alert</td></tr>
+  <tr><td>Python 3.10+ con scipy</td><td>Installato sul server dove gira n8n</td></tr>
+  <tr><td>Power BI Push Dataset</td><td>Crea via REST API o dall'interfaccia Power BI</td></tr>
+</table>
+
+<h2>Configurazione passo-passo</h2>
+<ol class="steps">
+  <li><strong>Importa il workflow</strong>: apri n8n → New Workflow → Import from file → carica <code>workflow_sc6_portfolio_rebalancing.json</code></li>
+  <li><strong>Configura Alpha Vantage</strong>: nel nodo "Fetch prezzi mercato" sostituisci <code>YOUR_ALPHAVANTAGE_KEY</code> con la tua chiave API</li>
+  <li><strong>Configura Excel 365</strong>: nel nodo "Leggi parametri Excel" imposta le credenziali Microsoft 365 e sostituisci <code>YOUR_WORKBOOK_ID</code></li>
+  <li><strong>Configura Power BI</strong>: nel nodo "Push dati a Power BI" sostituisci <code>YOUR_DATASET_ID</code> e il Bearer Token</li>
+  <li><strong>Configura Gmail</strong>: sostituisci <code>YOUR_EMAIL</code> con l'indirizzo del gestore</li>
+  <li><strong>Verifica Python</strong>: nel nodo "Analisi ML" assicurati che il percorso Python sia corretto per il tuo sistema</li>
+  <li><strong>Test manuale</strong>: clicca Execute Workflow e controlla ogni nodo</li>
+  <li><strong>Attiva</strong>: toggle "Active" in alto a destra</li>
+</ol>
+
+<h2>Struttura del payload Power BI</h2>
+<p>Il nodo "Push dati a Power BI" invia un array JSON con questa struttura:</p>
+<pre>{
+  "rows": [
+    {
+      "asset": "AAPL",
+      "peso_pre": 28.4,
+      "peso_post": 25.0,
+      "azione": "Sell",
+      "var_95": 0.0183,
+      "data": "2026-06-02T09:00:00.000Z"
+    },
+    ...
+  ]
+}</pre>
+
+<h2>Struttura del foglio Excel letto</h2>
+<table>
+  <tr><th>Colonna Excel</th><th>Valore esempio</th><th>Uso nel workflow</th></tr>
+  <tr><td>Parametro</td><td>Soglia Ribilanciamento</td><td>Identifica la riga</td></tr>
+  <tr><td>Valore</td><td>0.05</td><td>Soglia per il nodo IF</td></tr>
+  <tr><td>Parametro</td><td>VaR Confidenza</td><td>Passato allo script Python</td></tr>
+  <tr><td>Valore</td><td>0.95</td><td>Livello di confidenza</td></tr>
+</table>
+
+<h2>Troubleshooting</h2>
+<table>
+  <tr><th>Problema</th><th>Causa probabile</th><th>Soluzione</th></tr>
+  <tr><td>Nodo Fetch prezzi: 429 Too Many Requests</td><td>Alpha Vantage free tier (25 req/giorno)</td><td>Riduci gli asset monitorati o usa un piano premium</td></tr>
+  <tr><td>Nodo Analisi ML: command not found</td><td>Python non nel PATH del sistema n8n</td><td>Usa il percorso assoluto: <code>/usr/bin/python3</code></td></tr>
+  <tr><td>Nodo Excel: 404 Not Found</td><td>WorkbookID errato o file non su OneDrive</td><td>Copia l'ID dall'URL di Excel Online</td></tr>
+  <tr><td>Push Power BI: 401 Unauthorized</td><td>Bearer Token scaduto (scade ogni 60 min)</td><td>Usa Service Principal con refresh token automatico</td></tr>
+</table>
+
+<div class="callout ok">
+  <strong>Consiglio</strong>
+  Usa le variabili d'ambiente di n8n (<code>N8N_ALPHAVANTAGE_KEY</code>, ecc.) per non scrivere credenziali direttamente nel JSON del workflow.
+</div>
+
+<div class="callout warn">
+  <strong>Disclaimer finanziario</strong>
+  Le raccomandazioni generate sono automatiche e non costituiscono consulenza finanziaria. Verificare sempre prima di eseguire operazioni reali.
+</div>
+
+</body>
+</html>

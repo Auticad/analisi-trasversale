@@ -1,0 +1,143 @@
+{
+  "id": "AT01VenditeCamp0",
+  "name": "Slopegraph Scenario 1 — Vendite Pre/Post Campagna Marketing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 1 * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1000,
+        0
+      ],
+      "id": "s1-1",
+      "name": "Trigger mensile"
+    },
+    {
+      "parameters": {
+        "operation": "getRows",
+        "workbookId": "YOUR_WORKBOOK_ID",
+        "worksheetId": "Dati Grezzi"
+      },
+      "type": "n8n-nodes-base.microsoftExcel",
+      "typeVersion": 2,
+      "position": [
+        -740,
+        0
+      ],
+      "id": "s1-2",
+      "name": "Leggi Excel 365 OneDrive"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items=$input.all();const agg={};for(const i of items){const cat=i.json['Categoria'],per=i.json['Periodo'],fat=parseFloat(i.json['Fatturato'])||0;if(!agg[cat])agg[cat]={Pre:0,Post:0};if(per==='Pre-Campagna')agg[cat].Pre+=fat;else if(per==='Post-Campagna')agg[cat].Post+=fat;}return Object.entries(agg).map(([cat,v])=>({json:{categoria:cat,pre:v.Pre,post:v.Post,delta_pct:((v.Post-v.Pre)/v.Pre*100).toFixed(1),class:v.Post>v.Pre*1.2?'Forte':v.Post>v.Pre*1.1?'Moderata':v.Post>=v.Pre?'Stabile':'Calo'}}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ],
+      "id": "s1-3",
+      "name": "Aggrega vendite per categoria"
+    },
+    {
+      "parameters": {
+        "url": "https://api.powerbi.com/v1.0/myorg/datasets/YOUR_DATASET_ID/rows",
+        "method": "POST",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -220,
+        0
+      ],
+      "id": "s1-4",
+      "name": "Push a Power BI"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL",
+        "subject": "Slopegraph Vendite Campagna aggiornato",
+        "message": "Dataset aggiornato per il mese corrente."
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        40,
+        0
+      ],
+      "id": "s1-5",
+      "name": "Gmail notifica completamento"
+    }
+  ],
+  "connections": {
+    "Trigger mensile": {
+      "main": [
+        [
+          {
+            "node": "Leggi Excel 365 OneDrive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leggi Excel 365 OneDrive": {
+      "main": [
+        [
+          {
+            "node": "Aggrega vendite per categoria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggrega vendite per categoria": {
+      "main": [
+        [
+          {
+            "node": "Push a Power BI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push a Power BI": {
+      "main": [
+        [
+          {
+            "node": "Gmail notifica completamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "analisi-trasversale"
+    },
+    {
+      "name": "slopegraph"
+    }
+  ]
+}
